@@ -3,169 +3,298 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pixel Bouquet Code</title>
+  <title>باقة توليب — Bouquet Art</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       min-height: 100vh;
-      background: #0d1117;
-      color: #e6edf3;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      display: grid;
-      place-items: center;
-      overflow: hidden;
-    }
-    .code-bg {
-      position: fixed;
-      inset: 0;
-      padding: 24px;
-      font-size: 13px;
-      line-height: 1.6;
-      color: rgba(125, 211, 252, 0.22);
-      white-space: pre-wrap;
-      pointer-events: none;
-      user-select: none;
-    }
-    .stage {
-      position: relative;
-      z-index: 1;
+      background: radial-gradient(circle at top, #1b1826 0%, #0b0a10 70%);
+      color: #f5efe6;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 16px;
-      padding: 24px;
+      justify-content: center;
+      gap: 14px;
+      padding: 16px;
+      overflow: hidden;
+    }
+    .frame {
+      position: relative;
+      width: min(540px, 95vw);
+      aspect-ratio: 4 / 5;
       border-radius: 20px;
-      background: rgba(13, 17, 23, 0.72);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+      background: #0d0c14;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65), inset 0 0 0 1px rgba(255,255,255,0.08);
     }
     canvas {
-      image-rendering: pixelated;
-      width: min(82vw, 340px);
-      height: auto;
-      border-radius: 12px;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
     }
     button {
-      background: #238636;
+      background: rgba(255, 255, 255, 0.08);
       color: #fff;
-      border: 0;
-      padding: 10px 18px;
-      border-radius: 10px;
-      font-family: inherit;
-      font-size: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 8px 14px;
+      border-radius: 999px;
       cursor: pointer;
+      font-size: 13px;
+      transition: background 0.2s, transform 0.1s;
     }
-    button:hover { background: #2ea043; }
+    button:hover { background: rgba(255, 255, 255, 0.16); }
+    button:active { transform: scale(0.97); }
   </style>
 </head>
 <body>
-  <pre class="code-bg" id="codeBg"></pre>
-
-  <main class="stage">
-    <canvas id="scene" width="24" height="24"></canvas>
-    <button id="replayBtn" type="button">إعادة التشغيل</button>
-  </main>
+  <div class="frame">
+    <canvas id="scene"></canvas>
+  </div>
+  <div class="controls">
+    <button id="replay">إعادة الرسم</button>
+    <button id="palette">تغيير اللون</button>
+    <button id="toggleText">إخفاء/إظهار الرسالة</button>
+  </div>
 
   <script>
-    const sampleCode = `import math
-
-def draw_bouquet(grid):
-    for y, row in enumerate(grid):
-        for x, cell in enumerate(row):
-            if cell:
-                render_voxel(x, y, cell)
-
-# Build pixel bouquet on GitHub Pages
-bouquet = build_flowers(petals=18, stems=5)
-animate(bouquet, fps=24)`;
-
-    const codeEl = document.getElementById("codeBg");
     const canvas = document.getElementById("scene");
     const ctx = canvas.getContext("2d");
-    const replayBtn = document.getElementById("replayBtn");
 
-    // شبكة 24x24 (0 = فارغ، باقي الأرقام = ألوان)
-    const palette = {
-      1: "#2ea043", // ساق وأوراق
-      2: "#f472b6", // ورد وردي
-      3: "#fb7185", // ورد أحمر/مرجاني
-      4: "#facc15", // مركز أصفر
-      5: "#c084fc", // لمسة بنفسجي
-      6: "#d97706", // ورق تغليف بني
-      7: "#fef3c7", // شريط فاتح
-    };
-
-    const art = [
-      "........................",
-      "......222......333......",
-      ".....24422....34433.....",
-      "......222......333......",
-      "....555..1111..222......",
-      "...54455.1111.24422.....",
-      "....555...11...222......",
-      "......11..11..11........",
-      ".....1111.111.1111......",
-      "......11111111111.......",
-      ".......6666666666.......",
-      "......667777777766......",
-      ".....66666666666666.....",
-      "......666666666666......",
-      ".......6666666666.......",
-      "........66666666........",
-      ".........666666.........",
-      "..........6666..........",
-      "........................",
-      "........................",
-      "........................",
-      "........................",
-      "........................",
-      "........................",
+    const palettes = [
+      { deep: "#a8204c", mid: "#e84a7f", light: "#ff9ebb", ribbon: "#e8b4c8" },
+      { deep: "#9b1d2c", mid: "#e63946", light: "#ff8fa3", ribbon: "#f4d58d" },
+      { deep: "#6d28d9", mid: "#a855f7", light: "#e9d5ff", ribbon: "#fde68a" },
     ];
-
-    const pixels = [];
-    for (let y = 0; y < art.length; y++) {
-      for (let x = 0; x < art[y].length; x++) {
-        const ch = art[y][x];
-        if (ch !== "." && palette[ch]) {
-          pixels.push({ x, y, color: palette[ch] });
-        }
-      }
-    }
-
+    let paletteIndex = 0;
+    let showText = true;
+    let progress = 0;
     let rafId = null;
 
-    function startAnimation() {
-      cancelAnimationFrame(rafId);
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const W = 800;
+    const H = 1000;
+    canvas.width = W;
+    canvas.height = H;
 
-      let step = 0;
-      let codeIdx = 0;
-      const repeatedCode = (sampleCode + "\n\n").repeat(6);
+    // بتلات متساقطة
+    const petals = Array.from({ length: 28 }, (_, i) => ({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: 5 + Math.random() * 7,
+      speedY: 0.7 + Math.random() * 1.3,
+      drift: (Math.random() - 0.5) * 0.9,
+      phase: Math.random() * Math.PI * 2,
+      rot: Math.random() * Math.PI * 2,
+      vRot: (Math.random() - 0.5) * 0.04,
+      delay: i * 0.02
+    }));
 
-      function tick() {
-        // تحريك الكود في الخلفية
-        codeIdx = (codeIdx + 2) % repeatedCode.length;
-        codeEl.textContent = repeatedCode.slice(codeIdx) + repeatedCode.slice(0, codeIdx);
+    // أماكن زهور التوليب داخل الباقة
+    const tulips = [
+      { x: 400, y: 310, scale: 1.05, tilt: 0 },
+      { x: 315, y: 355, scale: 0.95, tilt: -0.22 },
+      { x: 485, y: 355, scale: 0.95, tilt: 0.22 },
+      { x: 255, y: 425, scale: 0.88, tilt: -0.38 },
+      { x: 545, y: 425, scale: 0.88, tilt: 0.38 },
+      { x: 360, y: 420, scale: 0.92, tilt: -0.09 },
+      { x: 440, y: 420, scale: 0.92, tilt: 0.09 },
+    ];
 
-        // رسم البكسلات تدريجيًا
-        const target = Math.min(pixels.length, Math.floor(step));
-        for (let i = 0; i < target; i++) {
-          const p = pixels[i];
-          ctx.fillStyle = p.color;
-          ctx.fillRect(p.x, p.y, 1, 1);
-        }
-
-        step += 1.8;
-        if (step <= pixels.length + 10) {
-          rafId = requestAnimationFrame(tick);
-        }
-      }
-
-      tick();
+    function clamp01(v) {
+      return Math.max(0, Math.min(1, v));
     }
 
-    replayBtn.addEventListener("click", startAnimation);
-    startAnimation();
+    function drawStems(p) {
+      const stemP = clamp01(p / 0.45);
+      if (stemP <= 0) return;
+
+      ctx.save();
+      ctx.lineCap = "round";
+      for (const t of tulips) {
+        const baseX = 400 + (t.x - 400) * 0.22;
+        const baseY = 760;
+        const endX = t.x + (baseX - t.x) * (1 - stemP);
+        const endY = baseY + (t.y + 45 - baseY) * stemP;
+
+        ctx.strokeStyle = "#2f7d4a";
+        ctx.lineWidth = 10 * t.scale;
+        ctx.beginPath();
+        ctx.moveTo(baseX, baseY);
+        ctx.quadraticCurveTo(
+          (baseX + t.x) / 2 + Math.sin(t.tilt * 6) * 24,
+          (baseY + t.y) / 2,
+          endX,
+          endY
+        );
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawWrap(p) {
+      const wrapP = clamp01((p - 0.25) / 0.35);
+      if (wrapP <= 0) return;
+
+      const pal = palettes[paletteIndex];
+      ctx.save();
+      ctx.globalAlpha = wrapP;
+
+      // ورق الكرافت الخلفي
+      ctx.fillStyle = "#8c5a32";
+      ctx.beginPath();
+      ctx.moveTo(190, 480);
+      ctx.lineTo(610, 480);
+      ctx.lineTo(500, 865);
+      ctx.lineTo(300, 865);
+      ctx.closePath();
+      ctx.fill();
+
+      // طية الورق الأمامية
+      const grad = ctx.createLinearGradient(220, 520, 580, 860);
+      grad.addColorStop(0, "#d6a472");
+      grad.addColorStop(1, "#a67144");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(215, 535);
+      ctx.lineTo(400, 680);
+      ctx.lineTo(585, 535);
+      ctx.lineTo(495, 865);
+      ctx.lineTo(305, 865);
+      ctx.closePath();
+      ctx.fill();
+
+      // شريطة الربط
+      ctx.fillStyle = pal.ribbon;
+      ctx.beginPath();
+      ctx.roundRect(325, 710, 150, 26, 13);
+      ctx.fill();
+
+      // فيونكة بسيطة
+      ctx.beginPath();
+      ctx.ellipse(368, 723, 30, 16, -0.35, 0, Math.PI * 2);
+      ctx.ellipse(432, 723, 30, 16, 0.35, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawTulip(t, bloomP, pal) {
+      if (bloomP <= 0) return;
+      ctx.save();
+      ctx.translate(t.x, t.y);
+      ctx.rotate(t.tilt);
+      ctx.scale(t.scale * bloomP, t.scale * bloomP);
+
+      // بتلة خلفية
+      ctx.fillStyle = pal.deep;
+      ctx.beginPath();
+      ctx.ellipse(0, -18, 46, 62, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // بتلة يسار
+      ctx.fillStyle = pal.mid;
+      ctx.beginPath();
+      ctx.ellipse(-28, -4, 34, 58, -0.25, 0, Math.PI * 2);
+      ctx.fill();
+
+      // بتلة يمين
+      ctx.fillStyle = pal.mid;
+      ctx.beginPath();
+      ctx.ellipse(28, -4, 34, 58, 0.25, 0, Math.PI * 2);
+      ctx.fill();
+
+      // إضاءة علوية
+      ctx.fillStyle = pal.light;
+      ctx.beginPath();
+      ctx.ellipse(0, -12, 24, 46, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawFallingPetals(p, pal) {
+      for (const pt of petals) {
+        if (p < pt.delay) continue;
+        pt.y += pt.speedY;
+        pt.x += pt.drift + Math.sin(pt.y * 0.015 + pt.phase) * 0.6;
+        pt.rot += pt.vRot;
+
+        if (pt.y > H + 30) {
+          pt.y = -30;
+          pt.x = Math.random() * W;
+        }
+
+        ctx.save();
+        ctx.translate(pt.x, pt.y);
+        ctx.rotate(pt.rot);
+        ctx.globalAlpha = 0.75;
+        ctx.fillStyle = pal.light;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, pt.r * 0.65, pt.r, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    function drawCaption(p) {
+      if (!showText) return;
+      const tP = clamp01((p - 0.75) / 0.25);
+      if (tP <= 0) return;
+
+      ctx.save();
+      ctx.globalAlpha = tP;
+      ctx.fillStyle = "rgba(255,255,255,0.9)";
+      ctx.font = "600 34px system-ui, Tahoma, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("باقة توليب ليك 🌷", W / 2, 945);
+      ctx.restore();
+    }
+
+    function render() {
+      const pal = palettes[paletteIndex];
+      ctx.clearRect(0, 0, W, H);
+
+      // توهج خلفي خفيف
+      const glow = ctx.createRadialGradient(W / 2, 430, 40, W / 2, 430, 380);
+      glow.addColorStop(0, pal.mid + "26");
+      glow.addColorStop(1, "transparent");
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, W, H);
+
+      progress = Math.min(1.2, progress + 0.008);
+
+      drawFallingPetals(progress, pal);
+      drawStems(progress);
+      drawWrap(progress);
+
+      tulips.forEach((t, idx) => {
+        const start = 0.35 + idx * 0.06;
+        const bloomP = clamp01((progress - start) / 0.25);
+        drawTulip(t, bloomP, pal);
+      });
+
+      drawCaption(progress);
+
+      rafId = requestAnimationFrame(render);
+    }
+
+    document.getElementById("replay").addEventListener("click", () => {
+      progress = 0;
+    });
+    document.getElementById("palette").addEventListener("click", () => {
+      paletteIndex = (paletteIndex + 1) % palettes.length;
+    });
+    document.getElementById("toggleText").addEventListener("click", () => {
+      showText = !showText;
+    });
+
+    render();
   </script>
 </body>
 </html>
