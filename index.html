@@ -3,68 +3,183 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pixel Tulip Bouquet</title>
+  <title>Voxel Tulip Bouquet</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
+      background: #070709;
+      color: #b8b8c2;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       min-height: 100vh;
-      background: radial-gradient(circle at top, #1a1525 0%, #09080f 75%);
-      color: #f3ede4;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Segoe UI", Tahoma, monospace;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 14px;
-      padding: 16px;
-    }
-    .card {
-      width: min(520px, 95vw);
-      background: #0e0c16;
-      border: 1px solid rgba(255,255,255,0.12);
-      border-radius: 20px;
-      padding: 14px;
-      box-shadow: 0 24px 70px rgba(0,0,0,0.7);
-    }
-    .screen {
-      width: 100%;
-      aspect-ratio: 4 / 5;
-      border-radius: 14px;
       overflow: hidden;
-      background: #08070d;
-      position: relative;
     }
     canvas {
-      width: 100%;
-      height: 100%;
+      width: 100vw;
+      height: 100vh;
       display: block;
-      image-rendering: pixelated;
-      image-rendering: crisp-edges;
     }
-    .code-strip {
-      margin-top: 10px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: rgba(255,255,255,0.04);
+    .code-overlay {
+      position: fixed;
+      inset: auto 0 0 0;
+      height: 36vh;
+      padding: 16px 24px;
+      pointer-events: none;
+      background: linear-gradient(to top, rgba(7,7,9,0.95) 55%, rgba(7,7,9,0));
       font-size: 12px;
-      line-height: 1.5;
-      color: #9ca3af;
+      line-height: 1.55;
+      color: rgba(210, 210, 225, 0.42);
+      white-space: pre;
+      overflow: hidden;
       direction: ltr;
       text-align: left;
-      white-space: pre-wrap;
     }
-    .code-strip span { color: #f472b6; }
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      justify-content: center;
-      margin-top: 12px;
+  </style>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+  <pre class="code-overlay" id="codeStream"></pre>
+
+  <script>
+    const canvas = document.getElementById("scene");
+    const ctx = canvas.getContext("2d");
+    const codeEl = document.getElementById("codeStream");
+
+    let W, H, dpr;
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = canvas.clientWidth;
+      H = canvas.clientHeight;
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
-    button {
-      background: rgba(255,255,255,0.08);
-      color: #fff;
-      border: 1px solid rgba(255,255,255,0.16);
-      padding: 8px 14px;
-      border-radius: 999px;
-      cursor: pointer;
+    window.addEventListener("resize", resize);
+    resize();
+
+    const voxels = [];
+    const VOXEL = 7;
+
+    function addVoxel(x, y, z, color) {
+      voxels.push({ x, y, z, color });
+    }
+
+    // بناء إناء/تغليف الباقة (ورق كرافت)
+    for (let y = -45; y <= 5; y += VOXEL) {
+      const t = (y + 45) / 50;
+      const radius = 10 + t * 22;
+      for (let a = 0; a < Math.PI * 2; a += 0.22) {
+        const shade = 145 + Math.floor(Math.sin(a * 5 + y * 0.1) * 22);
+        const color = `rgb(${shade + 35}, ${shade}, ${Math.max(60, shade - 45)})`;
+        addVoxel(Math.cos(a) * radius, y, Math.sin(a) * radius, color);
+      }
+    }
+
+    // السيقان
+    const stems = [
+      [-14, 5, -6], [14, 5, -4], [0, 5, 10], [-8, 5, 12], [10, 5, 8], [0, 5, -12]
+    ];
+    stems.forEach(([sx, sy, sz], idx) => {
+      const height = 58 + (idx % 3) * 14;
+      for (let y = sy; y < sy + height; y += VOXEL) {
+        const swayX = sx + Math.sin(y * 0.04 + idx) * 5;
+        const swayZ = sz + Math.cos(y * 0.04 + idx) * 5;
+        addVoxel(swayX, y, swayZ, idx % 2 === 0 ? "#3f7d44" : "#4f9452");
+      }
+
+      // رأس التوليب
+      const topY = sy + height;
+      const palette = ["#f28b9c", "#e86b84", "#f7b2bd", "#d9536f", "#f59aa8"];
+      for (let py = -14; py <= 12; py += VOXEL) {
+        const r = Math.sin(((py + 14) / 26) * Math.PI) * 13 + 3;
+        for (let a = 0; a < Math.PI * 2; a += 0.45) {
+          const col = palette[(idx + Math.floor((py + 14) / VOXEL)) % palette.length];
+          addVoxel(
+            swayXAt(sx, topY, idx) + Math.cos(a) * r,
+            topY + py,
+            swayZAt(sz, topY, idx) + Math.sin(a) * r,
+            col
+          );
+        }
+      }
+    });
+
+    function swayXAt(sx, y, idx) { return sx + Math.sin(y * 0.04 + idx) * 5; }
+    function swayZAt(sz, y, idx) { return sz + Math.cos(y * 0.04 + idx) * 5; }
+
+    // بتلات متطايرة
+    const petals = Array.from({ length: 55 }, () => ({
+      x: (Math.random() - 0.5) * 320,
+      y: (Math.random() - 0.5) * 320,
+      z: (Math.random() - 0.5) * 220,
+      vy: 0.4 + Math.random() * 0.9,
+      vx: (Math.random() - 0.5) * 0.6,
+      size: 4 + Math.random() * 5,
+      color: Math.random() > 0.4 ? "#f39aa9" : "#f7c5ce"
+    }));
+
+    const codeLines = [
+      "for petal in range(6):",
+      "    outer = petal % 2 == 0",
+      "    turn, tall, lean, wave = rng.uniform(-0.19, 0.10)",
+      "    r = np.polyval(np.polyfit(knots, profile, 4), s) * FLIP_WIDTH",
+      "    grids.append(surface_grid(r * np.cos(angle), height, r * np.sin(angle)))",
+      "    border = 0.70 + 0.07 * np.sin(17 * s + wave)",
+      "    color = mix(color, rgb(PETAL_DEEP), 0.30 * vein * flame)",
+      "    self._add_patch(-1, grids[0], sheet_normals[grids[0]], color)"
+    ];
+
+    let t = 0;
+    function render() {
+      t += 0.014;
+      ctx.clearRect(0, 0, W, H);
+
+      const rotY = Math.sin(t * 0.7) * 0.65;
+      const cosY = Math.cos(rotY);
+      const sinY = Math.sin(rotY);
+      const fov = 420;
+      const cx = W * 0.5;
+      const cy = H * 0.43;
+
+      const projected = voxels.map(v => {
+        const x1 = v.x * cosY - v.z * sinY;
+        const z1 = v.x * sinY + v.z * cosY;
+        const y1 = -v.y;
+        const scale = fov / (fov + z1 + 240);
+        return {
+          sx: cx + x1 * scale,
+          sy: cy + y1 * scale,
+          z: z1,
+          size: VOXEL * scale * 1.15,
+          color: v.color
+        };
+      });
+
+      projected.sort((a, b) => b.z - a.z);
+      for (const p of projected) {
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.sx - p.size / 2, p.sy - p.size / 2, p.size, p.size);
+      }
+
+      for (const pt of petals) {
+        pt.y += pt.vy;
+        pt.x += pt.vx + Math.sin(t * 2 + pt.z) * 0.3;
+        if (pt.y > 170) pt.y = -170;
+        const scale = fov / (fov + pt.z + 240);
+        ctx.fillStyle = pt.color;
+        ctx.fillRect(cx + pt.x * scale, cy + pt.y * scale, pt.size * scale, pt.size * scale);
+      }
+
+      const offset = Math.floor(t * 18) % codeLines.length;
+      const visible = [...codeLines.slice(offset), ...codeLines.slice(0, offset)].join("\n");
+      codeEl.textContent = visible;
+
+      requestAnimationFrame(render);
+    }
+    render();
+  </script>
+</body>
+</html>
