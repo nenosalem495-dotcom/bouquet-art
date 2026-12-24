@@ -9,7 +9,7 @@
     html, body {
       width: 100%;
       height: 100%;
-      background: #050506;
+      background: #060608;
       overflow: hidden;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
@@ -17,269 +17,299 @@
       width: 100vw;
       height: 100vh;
       display: block;
-      image-rendering: pixelated;
     }
-    .watermark {
+    .tag {
       position: fixed;
       left: 12px;
-      bottom: 34.5vh;
-      color: rgba(255, 255, 255, 0.78);
-      font-size: 12px;
+      bottom: 24.5vh;
+      background: #101013;
+      color: rgba(240, 240, 245, 0.9);
+      border: 1px solid rgba(255,255,255,0.08);
+      padding: 3px 8px;
+      font-size: 11px;
+      border-radius: 3px;
       pointer-events: none;
-      text-shadow: 0 1px 4px #000;
+      z-index: 2;
     }
     .code-panel {
       position: fixed;
       left: 0;
       right: 0;
       bottom: 0;
-      height: 33.5vh;
+      height: 24vh;
       padding: 8px 12px;
-      background: linear-gradient(to top, #050506 72%, rgba(5,5,6,0.2));
-      color: rgba(232, 232, 238, 0.72);
-      font-size: 10.5px;
+      background: #060608;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      color: rgba(235, 235, 242, 0.85);
+      font-size: 11px;
       line-height: 1.42;
       white-space: pre;
       overflow: hidden;
       pointer-events: none;
+      z-index: 2;
     }
     .ln {
-      color: rgba(140, 140, 155, 0.5);
-      margin-right: 10px;
+      color: rgba(145, 145, 162, 0.55);
+      display: inline-block;
+      width: 34px;
       user-select: none;
+    }
+    .replay {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 3;
+      background: rgba(255,255,255,0.08);
+      color: #f4f4f6;
+      border: 1px solid rgba(255,255,255,0.16);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      cursor: pointer;
     }
   </style>
 </head>
 <body>
+  <button class="replay" id="replayBtn">Replay</button>
   <canvas id="scene"></canvas>
-  <div class="watermark">diamondart.dev</div>
+  <div class="tag">diamondart.dev</div>
   <div class="code-panel" id="codePanel"></div>
 
   <script>
     const canvas = document.getElementById("scene");
     const ctx = canvas.getContext("2d");
     const codePanel = document.getElementById("codePanel");
+    const replayBtn = document.getElementById("replayBtn");
 
-    // دقة بكسل أوضح للباقة مع الحفاظ على طابع الفوكسل
-    const PIX_W = 148;
-    const PIX_H = 220;
-    const buf = document.createElement("canvas");
-    buf.width = PIX_W;
-    buf.height = PIX_H;
-    const bctx = buf.getContext("2d");
-
+    let W = 0, H = 0, dpr = 1;
     function resize() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-      ctx.imageSmoothingEnabled = false;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = window.innerWidth;
+      H = window.innerHeight;
+      canvas.width = Math.floor(W * dpr);
+      canvas.height = Math.floor(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     window.addEventListener("resize", resize);
     resize();
 
-    let seed = 424242;
+    // PRNG ثابت
+    let seed = 90210;
     function rand() {
-      seed = (seed * 16807) % 2147483647;
-      return (seed - 1) / 2147483646;
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
     }
 
-    const pts = [];
-    function addPt(x, y, z, r, g, b, order, size = 2) {
-      pts.push({ x, y, z, r, g, b, order, size });
+    const voxels = [];
+    const occupied = new Set();
+    const VOX = 3.2;
+
+    function addCube(gx, gy, gz, baseRgb, order, ao = 1) {
+      const x = Math.round(gx);
+      const y = Math.round(gy);
+      const z = Math.round(gz);
+      const key = `${x},${y},${z}`;
+      if (occupied.has(key)) return;
+      occupied.add(key);
+      voxels.push({ x, y, z, rgb: baseRgb, order, ao });
     }
 
-    // 1) لفّة ورق الكرافت المائلة (تبدأ ضيقة وتتسع للأعلى)
-    for (let i = 0; i < 2200; i++) {
-      const t = rand(); // 0 أسفل -> 1 أعلى
-      const y = -56 + t * 76;
-      const rad = 7 + Math.pow(t, 0.82) * 34;
-      const ang = (rand() - 0.5) * Math.PI * 1.25;
-      const weave = 0.78 + 0.22 * Math.sin(t * 65 + ang * 12) * Math.cos(t * 65 - ang * 12);
-      const x = Math.cos(ang) * rad + (t - 0.3) * 24;
-      const z = Math.sin(ang) * rad;
+    // 1) لفّة ورق الكرافت المنسوجة (مخروط مائل يفتح للأعلى)
+    for (let layer = 0; layer < 44; layer++) {
+      const t = layer / 43; // 0 أسفل -> 1 أعلى
+      const y = -36 + t * 56;
+      const rOuter = 7 + Math.pow(t, 0.78) * 29;
+      const tiltX = (t - 0.25) * 14;
+      const steps = Math.floor(28 + t * 62);
 
-      const shade = (0.72 + 0.28 * Math.cos(ang * 0.8)) * weave;
-      addPt(
-        x, y, z,
-        Math.min(255, 198 * shade + rand() * 14),
-        Math.min(255, 162 * shade + rand() * 12),
-        Math.min(255, 120 * shade + rand() * 10),
-        0.04 + t * 0.22,
-        2
-      );
-    }
+      for (let s = 0; s < steps; s++) {
+        const ang = (s / steps) * Math.PI * 2;
+        const fold = Math.sin(ang * 5 + t * 2.2) * 1.4;
+        const r = rOuter + fold;
+        const px = Math.cos(ang) * r + tiltX;
+        const pz = Math.sin(ang) * r * 0.85;
 
-    // 2) ربطة الشريط / الخيش حول منتصف اللفة
-    for (let i = 0; i < 360; i++) {
-      const a = (rand() - 0.5) * Math.PI * 1.2;
-      const y = -22 + (rand() - 0.5) * 6;
-      const rad = 18.5;
-      const x = Math.cos(a) * rad + 2;
-      const z = Math.sin(a) * rad;
-      const s = 0.78 + 0.22 * Math.cos(a);
-      addPt(x, y, z, 152 * s, 118 * s, 88 * s, 0.25, 2);
-    }
+        // طبقتان لسمك الورق
+        for (let thick = 0; thick < 2; thick++) {
+          const rr = r - thick * 1.25;
+          const x = Math.cos(ang) * rr + tiltX;
+          const z = Math.sin(ang) * rr * 0.85;
 
-    // 3) سيقان طويلة متفرعة للأعلى
-    const blooms = [];
-    const bloomCount = 26;
-    for (let b = 0; b < bloomCount; b++) {
-      const spread = (rand() - 0.5) * 78;
-      const topY = 26 + rand() * 54;
-      const bx = 10 + spread + (topY - 26) * 0.28;
-      const bz = (rand() - 0.5) * 34;
-      blooms.push({ bx, by: topY, bz, tone: rand() });
-
-      for (let s = 0; s < 22; s++) {
-        const p = s / 22;
-        const sx = -8 * (1 - p) + bx * p;
-        const sy = -22 + (topY + 14) * p;
-        const sz = bz * p;
-        addPt(sx, sy, sz, 66 + rand() * 18, 108 + rand() * 24, 62 + rand() * 14, 0.22 + p * 0.25, 2);
+          const weave = ((layer + s + thick) % 2 === 0 ? 1.06 : 0.86);
+          const shade = (0.76 + 0.24 * Math.cos(ang - 0.6)) * weave;
+          const col = [
+            Math.min(255, 198 * shade),
+            Math.min(255, 165 * shade),
+            Math.min(255, 124 * shade)
+          ];
+          addCube(x, y, z, col, 0.04 + t * 0.24, 0.92);
+        }
       }
     }
 
-    // 4) رؤوس التوليب الكثيفة متعددة الطبقات
-    blooms.forEach((bl, idx) => {
+    // 2) شريط الساتان الوردي + فيونكة واضحة في المنتصف
+    const ribbonY = -17;
+    for (let a = 0; a < 90; a++) {
+      const ang = (a / 90) * Math.PI * 2;
+      const r = 13.8;
+      for (let dy = -3; dy <= 3; dy++) {
+        const sh = 0.78 + 0.22 * Math.cos(ang - 0.5);
+        addCube(
+          Math.cos(ang) * r + 1.5,
+          ribbonY + dy,
+          Math.sin(ang) * r * 0.85,
+          [226 * sh, 134 * sh, 148 * sh],
+          0.26,
+          1
+        );
+      }
+    }
+    // عقدة الفيونكة وجناحاها وأطرافها
+    for (let side of [-1, 1]) {
+      for (let u = 0; u <= 1; u += 0.08) {
+        for (let v = -1; v <= 1; v += 0.25) {
+          const bx = side * (2 + u * 11.5) + 1.5;
+          const by = ribbonY + v * (3.2 + Math.sin(u * Math.PI) * 3.8);
+          const bz = 13.5 + (1 - Math.abs(v)) * 2.5;
+          const sh = 0.85 + 0.15 * u;
+          addCube(bx, by, bz, [235 * sh, 146 * sh, 160 * sh], 0.30, 1);
+        }
+      }
+      for (let d = 0; d < 14; d++) {
+        const p = d / 13;
+        addCube(
+          side * (3.5 + p * 8.5) + 1.5,
+          ribbonY - 2.5 - p * 14,
+          13.2 - p * 1.5,
+          [214, 122, 138],
+          0.32 + p * 0.04,
+          0.95
+        );
+      }
+    }
+    for (let dx = -2; dx <= 2; dx++) {
+      for (let dy = -2; dy <= 2; dy++) {
+        addCube(dx + 1.5, ribbonY + dy, 15.2, [202, 110, 126], 0.31, 1);
+      }
+    }
+
+    // 3) السيقان والأوراق الخضراء
+    const flowers = [];
+    const totalFlowers = 19;
+    for (let i = 0; i < totalFlowers; i++) {
+      const ring = i < 6 ? 0.45 : (i < 13 ? 0.78 : 1.0);
+      const ang = (i * 2.39996) + (rand() - 0.5) * 0.25;
+      const fx = Math.cos(ang) * 28 * ring + 7;
+      const fz = Math.sin(ang) * 18 * ring;
+      const fy = 22 + ring * 18 + (rand() - 0.5) * 11;
+      flowers.push({
+        x: fx, y: fy, z: fz,
+        yaw: ang + Math.PI * 0.5,
+        pitch: 0.35 + ring * 0.55 + (rand() - 0.5) * 0.2,
+        deep: rand() > 0.45
+      });
+
+      // ساق يمتد للداخل
+      for (let s = 0; s < 16; s++) {
+        const p = s / 16;
+        addCube(
+          1.5 * (1 - p) + fx * p,
+          -14 + (fy + 4) * p,
+          fz * p,
+          [66 + p * 22, 112 + p * 24, 58 + p * 12],
+          0.25 + p * 0.2,
+          0.85
+        );
+      }
+    }
+
+    // 4) رؤوس التوليب الكثيفة (بتلات 3D مفتوحة بتدرج وردي/فوشيا)
+    flowers.forEach((fl, idx) => {
       const petals = 6;
       for (let p = 0; p < petals; p++) {
-        const baseA = (p / petals) * Math.PI * 2 + idx * 0.65;
-        for (let k = 0; k < 88; k++) {
-          const u = rand();
-          const v = (rand() - 0.5) * 2;
-          const cup = Math.sin(u * Math.PI) * 10.5 + 2.5;
-          const lx = Math.cos(baseA) * cup + v * 4.5;
-          const lz = Math.sin(baseA) * cup + v * 3.0;
-          const ly = u * 19 - 5;
+        const pAng = fl.yaw + (p / petals) * Math.PI * 2;
+        const isOuter = p % 2 === 0;
+        const heightSteps = 11;
+        const widthSteps = 9;
 
-          const vein = 0.8 + 0.2 * Math.cos(v * 8);
-          const deepMix = bl.tone > 0.65 ? 1 : 0; // مزج وردي فاتح مع فوشيا أغمق
-          const r = Math.min(255, (238 - deepMix * 28) * vein + rand() * 12);
-          const g = Math.min(255, (152 - deepMix * 48) * vein + rand() * 12);
-          const bCol = Math.min(255, (168 - deepMix * 42) * vein + rand() * 10);
+        for (let h = 0; h <= heightSteps; h++) {
+          const s = h / heightSteps;
+          const cupR = (isOuter ? 6.8 : 4.8) * Math.sin(0.35 + s * 1.45) + 1.1;
+          const yOff = s * (isOuter ? 10.8 : 11.8);
 
-          addPt(
-            bl.bx + lx, bl.by + ly, bl.bz + lz,
-            r, g, bCol,
-            0.44 + (idx / bloomCount) * 0.45 + u * 0.08,
-            2
-          );
+          for (let w = -widthSteps; w <= widthSteps; w++) {
+            const u = w / widthSteps;
+            const edgeFactor = Math.cos(u * Math.PI * 0.5);
+            if (edgeFactor < 0.15) continue;
+
+            const a = pAng + u * (isOuter ? 0.52 : 0.42);
+            const r = cupR * (0.85 + 0.22 * edgeFactor) + s * (isOuter ? 2.4 : 0.8);
+
+            const vx = fl.x + Math.cos(a) * r;
+            const vz = fl.z + Math.sin(a) * r;
+            const vy = fl.y + yOff - Math.abs(u) * 1.4;
+
+            // تدرج ألوان التوليب (قاعدة أغمق -> قلب فوشيا -> حافة وردي فاتح)
+            const flame = Math.pow(s, 0.85);
+            const heart = Math.exp(-Math.pow(u * 1.7, 2)) * (1 - s * 0.45);
+            const vein = 0.9 + 0.1 * Math.cos(u * 14 + s * 6);
+
+            let rCol = 236 * flame + 195 * (1 - flame);
+            let gCol = 152 * flame + 88 * (1 - flame);
+            let bCol = 168 * flame + 112 * (1 - flame);
+
+            if (fl.deep) {
+              rCol = rCol * (1 - 0.18 * heart) + 214 * 0.18 * heart;
+              gCol = gCol * (1 - 0.36 * heart) + 64 * 0.36 * heart;
+              bCol = bCol * (1 - 0.25 * heart) + 96 * 0.25 * heart;
+            }
+
+            addCube(
+              vx, vy, vz,
+              [
+                Math.min(255, rCol * vein),
+                Math.min(255, gCol * vein),
+                Math.min(255, bCol * vein)
+              ],
+              0.44 + (idx / totalFlowers) * 0.48 + s * 0.06,
+              0.75 + 0.25 * edgeFactor
+            );
+          }
         }
       }
     });
 
-    // 5) بتلات متطايرة حول الباقة
-    const floaters = Array.from({ length: 85 }, () => ({
-      x: (rand() - 0.5) * 135,
-      y: (rand() - 0.5) * 165 + 10,
-      z: (rand() - 0.5) * 70,
-      vy: -(0.35 + rand() * 0.7),
-      vx: (rand() - 0.5) * 0.45,
+    // بتلات متطايرة خفيفة حول الباقة
+    const petals = Array.from({ length: 24 }, () => ({
+      x: (rand() - 0.5) * 95,
+      y: (rand() - 0.5) * 95 + 10,
+      z: (rand() - 0.5) * 35,
+      vy: -0.16 - rand() * 0.25,
+      vx: (rand() - 0.5) * 0.18,
       phase: rand() * Math.PI * 2,
-      pink: rand() > 0.45
+      size: 2.2 + rand() * 2.2
     }));
 
     const codeLines = [
-      "rng.uniform(0.85, 1.15), rng.uniform(0.45, 0.85)",
-      "path = self._stem_base, 0.055, STEM_COLOR, STEM_M)",
-      "axis = normalize(normal(path[1] - path[-1]) + rng.uniform(-0.20, 0.20, 3))",
-      "frame = lower_frame(axis, rng.uniform(0, TAU))",
-      "knots = np.array([0.0, 0.14, 0.42, 0.75, 1.0])",
-      "closed = np.array([0.0, 0.24, 0.55, 0.78, 0.92])",
-      "opened = closed + loose * (np.array([0.0, 0.22, 0.42, 0.61, 0.75]) - closed)",
-      "s = np.linspace(0, 1, int(1.25 * TULIP_HEIGHT / self.spacing))[:, None]",
-      "u = np.linspace(-1, 1, int(1.15 * self.spacing))[None]",
-      "outline = np.sin(math.pi * (0.35 + 0.62 * s)) ** 0.65 * (1 - s ** 6)",
-      "for petal in range(6):",
-      "    outer = petal % 2 == 0",
-      "    turn, tall, lean, wave = rng.uniform(-0.19, 0.10), rng.uniform(0.93, 1.06)",
-      "    angle = TAU * petal / 6 + turn + math.radians(82) * outline * u",
-      "    grids = []",
-      "    for profile, flare in [(closed, 0.0), (opened, loose)]:",
-      "        r = np.polyval(np.polyfit(knots, profile, 4), s) * FLIP_WIDTH",
-      "        r += r * lean * flare * s ** 2 + 0.020 * np.exp(-u / 0.10)",
-      "        height = TULIP_HEIGHT * tall * s * (1.0 if outer else 1.04)",
-      "        grids.append(surface_grid(r * np.cos(angle), height, r * np.sin(angle)))",
-      "    border = 0.70 + 0.07 * np.sin(17 * s + wave) + 0.05 * np.sin(31 * s + 2 * wave)",
-      "    flame = smoothstep(border - 0.20, border + 0.22, np.abs(u))",
-      "    color = mix(rgb(PETAL_PALE), rgb(PETAL_PINK), flame * (0.55 + 0.45 * smoothstep(1.0, 0.6, s)))",
-      "    heart = np.exp(-(w / (0.48 - 0.22 * s)) ** 2) * smoothstep(0.08, 0.40, s)",
-      "    color = mix(color, rgb(PETAL_DEEP), np.clip(0.72 * heart + deep * 0.45 * flame, 0, 1))",
-      "    vein = (0.5 + 0.5 * np.cos(u * 34 * (1 - 0.2 * s) + 0.5 * np.sin(5 * s + wave)) ** 3)",
-      "    color = mix(color, rgb(PETAL_DEEP), 0.30 * vein * flame)",
-      "    self._add_patch(-1, grids[0], sheet_normals(grids[0]), color)"
+      "for profile, flare in [(closed, 0.0), (opened, loose)]:",
+      "    r = np.polyval(np.polyfit(knots, profile, 4), s) * FLIP_WIDTH",
+      "    r += r * lean * flare * s ** 2 + 0.020 * np.exp(-u / 0.10)",
+      "    height = TULIP_HEIGHT * tall * s * (1.0 if outer else 1.04)",
+      "    grids.append(surface_grid(r * np.cos(angle), height, r * np.sin(angle)))",
+      "border = 0.70 + 0.07 * np.sin(17 * s + wave) + 0.05 * np.sin(31 * s + 2 * wave)",
+      "flame = smoothstep(border - 0.20, border + 0.22, np.abs(u))",
+      "color = mix(rgb(PETAL_PALE), rgb(PETAL_PINK), flame * (0.55 + 0.45 * smoothstep(1.0, 0.6, s)))",
+      "heart = np.exp(-(w / (0.48 - 0.22 * s)) ** 2) * smoothstep(0.08, 0.40, s)",
+      "color = mix(color, rgb(PETAL_DEEP), np.clip(0.72 * heart + deep * 0.45 * flame, 0, 1))",
+      "vein = (0.5 + 0.5 * np.cos(u * 34 * (1 - 0.2 * s) + 0.5 * np.sin(5 * s + wave)) ** 3)",
+      "color = mix(color, rgb(PETAL_DEEP), 0.30 * vein * flame)",
+      "self._add_patch(-1, grids[0], sheet_normals(grids[0]), color)"
     ];
 
-    const t0 = performance.now();
+    let startTime = performance.now();
+    replayBtn.addEventListener("click", () => { startTime = performance.now(); });
 
-    function frame(now) {
-      const elapsed = (now - t0) / 1000;
-      const progress = Math.min(1, elapsed / 11);
-
-      bctx.fillStyle = "#050506";
-      bctx.fillRect(0, 0, PIX_W, PIX_H);
-
-      const yaw = -0.32 + Math.sin(elapsed * 0.45) * 0.08;
-      const pitch = 0.18;
-      const cy = Math.cos(yaw), sy = Math.sin(yaw);
-      const cp = Math.cos(pitch), sp = Math.sin(pitch);
-
-      const proj = [];
-      for (let i = 0; i < pts.length; i++) {
-        const p = pts[i];
-        if (p.order > progress + 0.05) continue;
-
-        let x = p.x * cy - p.z * sy;
-        let z = p.x * sy + p.z * cy;
-        let y = p.y * cp - z * sp;
-        z = p.y * sp + z * cp;
-
-        // تكبير واضح ليملأ منتصف الشاشة كما في الفيديو
-        const scale = 210 / (210 + z + 92);
-        const sx = (PIX_W * 0.5 + x * scale) | 0;
-        const syPos = (PIX_H * 0.56 - y * scale) | 0;
-        const fade = Math.min(1, (progress + 0.05 - p.order) * 16);
-
-        proj.push({
-          sx, sy: syPos, z,
-          r: (p.r * fade) | 0,
-          g: (p.g * fade) | 0,
-          b: (p.b * fade) | 0,
-          size: p.size
-        });
-      }
-
-      proj.sort((a, b) => b.z - a.z);
-      for (let i = 0; i < proj.length; i++) {
-        const q = proj[i];
-        if (q.sx < 0 || q.sx >= PIX_W || q.sy < 0 || q.sy >= PIX_H) continue;
-        bctx.fillStyle = `rgb(${q.r},${q.g},${q.b})`;
-        bctx.fillRect(q.sx, q.sy, q.size, q.size);
-      }
-
-      for (const f of floaters) {
-        f.y += f.vy;
-        f.x += f.vx + Math.sin(elapsed * 1.3 + f.phase) * 0.22;
-        if (f.y < -85) f.y = 95;
-        const sx = (PIX_W * 0.5 + f.x) | 0;
-        const syPos = (PIX_H * 0.52 - f.y) | 0;
-        bctx.fillStyle = f.pink ? "#ef9aa8" : "#c87d8c";
-        bctx.fillRect(sx, syPos, 2, 2);
-      }
-
-      ctx.drawImage(buf, 0, 0, canvas.width, canvas.height);
-
-      const offset = Math.floor(elapsed * 1.4) % codeLines.length;
-      const out = [];
-      for (let k = 0; k < 16; k++) {
-        const idx = (offset + k) % codeLines.length;
-        out.push(`<span class="ln">${293 + idx}</span>${codeLines[idx]}`);
-      }
-      codePanel.innerHTML = out.join("\n");
-
-      requestAnimationFrame(frame);
-    }
-
-    requestAnimationFrame(frame);
-  </script>
-</body>
-</html>
+    function drawIsoCube(sx, sy, s, rgb, ao) {
+      const [r, g, b] = rgb;
+      const top = `rgb(${Math.min(255, r * 1.12 * ao)\vert{}0},${Math.min(255, g * 1.12 * ao)|0},${Math.min(255, b * 1.12 * ao)\vert{}0})`; const left = `rgb(${(r * 0.88 * ao)|0},${(g * 0.88 * ao)\vert{}0},${(b * 0.88 * ao)|0})`;
+      const right = `rgb(${(r * 0.64 * ao)\vert{}0},${(g * 0.64 * ao)|
