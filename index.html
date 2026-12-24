@@ -93,7 +93,6 @@
     window.addEventListener("resize", resize);
     resize();
 
-    // PRNG ثابت
     let seed = 90210;
     function rand() {
       seed = (seed * 1664525 + 1013904223) >>> 0;
@@ -102,7 +101,6 @@
 
     const voxels = [];
     const occupied = new Set();
-    const VOX = 3.2;
 
     function addCube(gx, gy, gz, baseRgb, order, ao = 1) {
       const x = Math.round(gx);
@@ -114,9 +112,9 @@
       voxels.push({ x, y, z, rgb: baseRgb, order, ao });
     }
 
-    // 1) لفّة ورق الكرافت المنسوجة (مخروط مائل يفتح للأعلى)
+    // 1) لفّة ورق الكرافت المنسوجة
     for (let layer = 0; layer < 44; layer++) {
-      const t = layer / 43; // 0 أسفل -> 1 أعلى
+      const t = layer / 43;
       const y = -36 + t * 56;
       const rOuter = 7 + Math.pow(t, 0.78) * 29;
       const tiltX = (t - 0.25) * 14;
@@ -126,10 +124,7 @@
         const ang = (s / steps) * Math.PI * 2;
         const fold = Math.sin(ang * 5 + t * 2.2) * 1.4;
         const r = rOuter + fold;
-        const px = Math.cos(ang) * r + tiltX;
-        const pz = Math.sin(ang) * r * 0.85;
 
-        // طبقتان لسمك الورق
         for (let thick = 0; thick < 2; thick++) {
           const rr = r - thick * 1.25;
           const x = Math.cos(ang) * rr + tiltX;
@@ -147,7 +142,7 @@
       }
     }
 
-    // 2) شريط الساتان الوردي + فيونكة واضحة في المنتصف
+    // 2) شريط الساتان + فيونكة في المنتصف
     const ribbonY = -17;
     for (let a = 0; a < 90; a++) {
       const ang = (a / 90) * Math.PI * 2;
@@ -164,7 +159,6 @@
         );
       }
     }
-    // عقدة الفيونكة وجناحاها وأطرافها
     for (let side of [-1, 1]) {
       for (let u = 0; u <= 1; u += 0.08) {
         for (let v = -1; v <= 1; v += 0.25) {
@@ -193,7 +187,7 @@
       }
     }
 
-    // 3) السيقان والأوراق الخضراء
+    // 3) السيقان الخضراء
     const flowers = [];
     const totalFlowers = 19;
     for (let i = 0; i < totalFlowers; i++) {
@@ -205,11 +199,9 @@
       flowers.push({
         x: fx, y: fy, z: fz,
         yaw: ang + Math.PI * 0.5,
-        pitch: 0.35 + ring * 0.55 + (rand() - 0.5) * 0.2,
         deep: rand() > 0.45
       });
 
-      // ساق يمتد للداخل
       for (let s = 0; s < 16; s++) {
         const p = s / 16;
         addCube(
@@ -223,7 +215,7 @@
       }
     }
 
-    // 4) رؤوس التوليب الكثيفة (بتلات 3D مفتوحة بتدرج وردي/فوشيا)
+    // 4) رؤوس التوليب الحمراء
     flowers.forEach((fl, idx) => {
       const petals = 6;
       for (let p = 0; p < petals; p++) {
@@ -249,19 +241,18 @@
             const vz = fl.z + Math.sin(a) * r;
             const vy = fl.y + yOff - Math.abs(u) * 1.4;
 
-            // تدرج ألوان التوليب (قاعدة أغمق -> قلب فوشيا -> حافة وردي فاتح)
             const flame = Math.pow(s, 0.85);
             const heart = Math.exp(-Math.pow(u * 1.7, 2)) * (1 - s * 0.45);
             const vein = 0.9 + 0.1 * Math.cos(u * 14 + s * 6);
 
-            let rCol = 236 * flame + 195 * (1 - flame);
-            let gCol = 152 * flame + 88 * (1 - flame);
-            let bCol = 168 * flame + 112 * (1 - flame);
+            let rCol = 225 * flame + 155 * (1 - flame);
+            let gCol = 32 * flame + 12 * (1 - flame);
+            let bCol = 42 * flame + 18 * (1 - flame);
 
             if (fl.deep) {
-              rCol = rCol * (1 - 0.18 * heart) + 214 * 0.18 * heart;
-              gCol = gCol * (1 - 0.36 * heart) + 64 * 0.36 * heart;
-              bCol = bCol * (1 - 0.25 * heart) + 96 * 0.25 * heart;
+              rCol = rCol * (1 - 0.15 * heart) + 135 * 0.15 * heart;
+              gCol = gCol * (1 - 0.35 * heart) + 8 * 0.35 * heart;
+              bCol = bCol * (1 - 0.25 * heart) + 16 * 0.25 * heart;
             }
 
             addCube(
@@ -279,7 +270,7 @@
       }
     });
 
-    // بتلات متطايرة خفيفة حول الباقة
+    // بتلات متطايرة حمراء
     const petals = Array.from({ length: 24 }, () => ({
       x: (rand() - 0.5) * 95,
       y: (rand() - 0.5) * 95 + 10,
@@ -298,7 +289,7 @@
       "    grids.append(surface_grid(r * np.cos(angle), height, r * np.sin(angle)))",
       "border = 0.70 + 0.07 * np.sin(17 * s + wave) + 0.05 * np.sin(31 * s + 2 * wave)",
       "flame = smoothstep(border - 0.20, border + 0.22, np.abs(u))",
-      "color = mix(rgb(PETAL_PALE), rgb(PETAL_PINK), flame * (0.55 + 0.45 * smoothstep(1.0, 0.6, s)))",
+      "color = mix(rgb(PETAL_PALE), rgb(PETAL_RED), flame * (0.55 + 0.45 * smoothstep(1.0, 0.6, s)))",
       "heart = np.exp(-(w / (0.48 - 0.22 * s)) ** 2) * smoothstep(0.08, 0.40, s)",
       "color = mix(color, rgb(PETAL_DEEP), np.clip(0.72 * heart + deep * 0.45 * flame, 0, 1))",
       "vein = (0.5 + 0.5 * np.cos(u * 34 * (1 - 0.2 * s) + 0.5 * np.sin(5 * s + wave)) ** 3)",
@@ -311,5 +302,37 @@
 
     function drawIsoCube(sx, sy, s, rgb, ao) {
       const [r, g, b] = rgb;
-      const top = `rgb(${Math.min(255, r * 1.12 * ao)\vert{}0},${Math.min(255, g * 1.12 * ao)|0},${Math.min(255, b * 1.12 * ao)\vert{}0})`; const left = `rgb(${(r * 0.88 * ao)|0},${(g * 0.88 * ao)\vert{}0},${(b * 0.88 * ao)|0})`;
-      const right = `rgb(${(r * 0.64 * ao)\vert{}0},${(g * 0.64 * ao)|
+      const top = `rgb(${Math.min(255, r * 1.12 * ao)|0},${Math.min(255, g * 1.12 * ao)|0},${Math.min(255, b * 1.12 * ao)|0})`;
+      const left = `rgb(${(r * 0.88 * ao)|0},${(g * 0.88 * ao)|0},${(b * 0.88 * ao)|0})`;
+      const right = `rgb(${(r * 0.64 * ao)|0},${(g * 0.64 * ao)|0},${(b * 0.64 * ao)|0})`;
+
+      const h = s * 0.52;
+      ctx.fillStyle = top;
+      ctx.beginPath();
+      ctx.moveTo(sx, sy - s);
+      ctx.lineTo(sx + s * 0.9, sy - h);
+      ctx.lineTo(sx, sy);
+      ctx.lineTo(sx - s * 0.9, sy - h);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = left;
+      ctx.beginPath();
+      ctx.moveTo(sx - s * 0.9, sy - h);
+      ctx.lineTo(sx, sy);
+      ctx.lineTo(sx, sy + s * 0.95);
+      ctx.lineTo(sx - s * 0.9, sy + h * 0.85);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = right;
+      ctx.beginPath();
+      ctx.moveTo(sx + s * 0.9, sy - h);
+      ctx.lineTo(sx + s * 0.9, sy + h * 0.85);
+      ctx.lineTo(sx, sy + s * 0.95);
+      ctx.lineTo(sx, sy);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    function render(
