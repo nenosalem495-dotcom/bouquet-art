@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tulip Bouquet 3D Pixel</title>
+  <title>Voxel Tulip Bouquet</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -21,39 +21,38 @@
     }
     .watermark {
       position: fixed;
-      left: 14px;
-      bottom: 36vh;
-      color: rgba(255, 255, 255, 0.72);
-      font-size: 13px;
-      letter-spacing: 0.2px;
+      left: 12px;
+      bottom: 34.5vh;
+      color: rgba(255, 255, 255, 0.78);
+      font-size: 12px;
       pointer-events: none;
-      text-shadow: 0 1px 6px rgba(0,0,0,0.9);
+      text-shadow: 0 1px 4px #000;
     }
     .code-panel {
       position: fixed;
       left: 0;
       right: 0;
       bottom: 0;
-      height: 35vh;
-      padding: 10px 14px;
-      background: linear-gradient(to top, rgba(5,5,6,0.98) 68%, rgba(5,5,6,0.15));
-      color: rgba(226, 226, 232, 0.58);
-      font-size: 11px;
-      line-height: 1.45;
+      height: 33.5vh;
+      padding: 8px 12px;
+      background: linear-gradient(to top, #050506 72%, rgba(5,5,6,0.2));
+      color: rgba(232, 232, 238, 0.72);
+      font-size: 10.5px;
+      line-height: 1.42;
       white-space: pre;
       overflow: hidden;
       pointer-events: none;
     }
-    .code-panel .line-num {
-      color: rgba(145, 145, 160, 0.45);
-      margin-right: 12px;
+    .ln {
+      color: rgba(140, 140, 155, 0.5);
+      margin-right: 10px;
       user-select: none;
     }
   </style>
 </head>
 <body>
   <canvas id="scene"></canvas>
-  <div class="watermark">bouquet.github.io</div>
+  <div class="watermark">diamondart.dev</div>
   <div class="code-panel" id="codePanel"></div>
 
   <script>
@@ -61,9 +60,9 @@
     const ctx = canvas.getContext("2d");
     const codePanel = document.getElementById("codePanel");
 
-    // شبكة بكسل منخفضة لإعطاء ملمس الفيديو
-    const PIX_W = 190;
-    const PIX_H = 310;
+    // دقة بكسل أوضح للباقة مع الحفاظ على طابع الفوكسل
+    const PIX_W = 148;
+    const PIX_H = 220;
     const buf = document.createElement("canvas");
     buf.width = PIX_W;
     buf.height = PIX_H;
@@ -77,240 +76,210 @@
     window.addEventListener("resize", resize);
     resize();
 
-    // مولد أرقام عشوائية ثابت لثبات التفاصيل
-    let seed = 1337;
+    let seed = 424242;
     function rand() {
       seed = (seed * 16807) % 2147483647;
       return (seed - 1) / 2147483646;
     }
 
-    const points = [];
-
-    function pushPt(x, y, z, r, g, b, group, order) {
-      points.push({ x, y, z, r, g, b, group, order });
+    const pts = [];
+    function addPt(x, y, z, r, g, b, order, size = 2) {
+      pts.push({ x, y, z, r, g, b, order, size });
     }
 
-    // 1) ورق التغليف المنسوج (مخروط مائل للأعلى)
-    for (let i = 0; i < 2400; i++) {
+    // 1) لفّة ورق الكرافت المائلة (تبدأ ضيقة وتتسع للأعلى)
+    for (let i = 0; i < 2200; i++) {
       const t = rand(); // 0 أسفل -> 1 أعلى
-      const y = -78 + t * 112;
-      const radius = 8 + Math.pow(t, 0.85) * 44;
-      const angle = (rand() - 0.5) * Math.PI * 1.15;
-      const weave = Math.sin(t * 58 + angle * 14) * 0.5 + Math.sin(t * 58 - angle * 14) * 0.5;
-      const x = Math.cos(angle) * radius + (t - 0.35) * 28;
-      const z = Math.sin(angle) * radius;
+      const y = -56 + t * 76;
+      const rad = 7 + Math.pow(t, 0.82) * 34;
+      const ang = (rand() - 0.5) * Math.PI * 1.25;
+      const weave = 0.78 + 0.22 * Math.sin(t * 65 + ang * 12) * Math.cos(t * 65 - ang * 12);
+      const x = Math.cos(ang) * rad + (t - 0.3) * 24;
+      const z = Math.sin(ang) * rad;
 
-      const light = 0.72 + 0.28 * Math.cos(angle * 0.9) + weave * 0.14;
-      const r = Math.min(255, Math.max(0, (198 + rand() * 18) * light));
-      const g = Math.min(255, Math.max(0, (164 + rand() * 16) * light));
-      const b = Math.min(255, Math.max(0, (124 + rand() * 14) * light));
-      pushPt(x, y, z, r, g, b, "wrap", t * 0.35);
+      const shade = (0.72 + 0.28 * Math.cos(ang * 0.8)) * weave;
+      addPt(
+        x, y, z,
+        Math.min(255, 198 * shade + rand() * 14),
+        Math.min(255, 162 * shade + rand() * 12),
+        Math.min(255, 120 * shade + rand() * 10),
+        0.04 + t * 0.22,
+        2
+      );
     }
 
-    // 2) شريط الساتان والفيونكة
-    for (let i = 0; i < 420; i++) {
-      const t = rand();
-      const y = -28 + (rand() - 0.5) * 9;
-      const angle = (t - 0.5) * Math.PI * 1.18;
-      const radius = 25.5;
-      const x = Math.cos(angle) * radius - 3;
-      const z = Math.sin(angle) * radius + 2;
-      const shade = 0.78 + 0.22 * Math.cos(angle);
-      pushPt(x, y, z, 224 * shade, 146 * shade, 152 * shade, "ribbon", 0.35 + t * 0.08);
-    }
-    // عقدة الفيونكة وأطرافها
-    for (let i = 0; i < 240; i++) {
-      const side = rand() > 0.5 ? 1 : -1;
-      const u = rand();
-      const bx = side * (4 + u * 18) + 6;
-      const by = -28 + Math.sin(u * Math.PI * 2) * 7 + (rand() - 0.5) * 4;
-      const bz = 26 + rand() * 6;
-      pushPt(bx, by, bz, 232, 158, 164, "ribbon", 0.42);
-
-      const tailT = rand();
-      const tx = side * (6 + tailT * 14) + 6;
-      const ty = -31 - tailT * 28;
-      const tz = 25 + (rand() - 0.5) * 4;
-      pushPt(tx, ty, tz, 212, 134, 142, "ribbon", 0.44);
+    // 2) ربطة الشريط / الخيش حول منتصف اللفة
+    for (let i = 0; i < 360; i++) {
+      const a = (rand() - 0.5) * Math.PI * 1.2;
+      const y = -22 + (rand() - 0.5) * 6;
+      const rad = 18.5;
+      const x = Math.cos(a) * rad + 2;
+      const z = Math.sin(a) * rad;
+      const s = 0.78 + 0.22 * Math.cos(a);
+      addPt(x, y, z, 152 * s, 118 * s, 88 * s, 0.25, 2);
     }
 
-    // 3) السيقان والأوراق الخضراء
-    const flowerCenters = [];
-    for (let f = 0; f < 22; f++) {
-      const spreadX = (rand() - 0.5) * 86;
-      const spreadZ = (rand() - 0.5) * 42;
-      const topY = 48 + rand() * 56;
-      const cx = 18 + spreadX + (topY - 48) * 0.22;
-      const cz = spreadZ;
-      flowerCenters.push({ cx, cy: topY, cz, tilt: (rand() - 0.5) * 0.55 });
+    // 3) سيقان طويلة متفرعة للأعلى
+    const blooms = [];
+    const bloomCount = 26;
+    for (let b = 0; b < bloomCount; b++) {
+      const spread = (rand() - 0.5) * 78;
+      const topY = 26 + rand() * 54;
+      const bx = 10 + spread + (topY - 26) * 0.28;
+      const bz = (rand() - 0.5) * 34;
+      blooms.push({ bx, by: topY, bz, tone: rand() });
 
-      // ساق يمتد من أسفل الباقة
-      for (let s = 0; s < 26; s++) {
-        const p = s / 26;
-        const sx = p * cx + (1 - p) * -12;
-        const sy = -35 + p * (topY + 25);
-        const sz = p * cz;
-        pushPt(sx, sy, sz, 72 + rand() * 18, 112 + rand() * 24, 70 + rand() * 14, "stem", 0.28 + p * 0.25);
+      for (let s = 0; s < 22; s++) {
+        const p = s / 22;
+        const sx = -8 * (1 - p) + bx * p;
+        const sy = -22 + (topY + 14) * p;
+        const sz = bz * p;
+        addPt(sx, sy, sz, 66 + rand() * 18, 108 + rand() * 24, 62 + rand() * 14, 0.22 + p * 0.25, 2);
       }
     }
 
-    // 4) رؤوس التوليب الكثيفة (بتلات متعددة الطبقات + عروق)
-    flowerCenters.forEach((fc, idx) => {
-      const petalCount = 6;
-      for (let p = 0; p < petalCount; p++) {
-        const baseA = (p / petalCount) * Math.PI * 2 + idx * 0.7;
-        for (let k = 0; k < 95; k++) {
-          const u = rand(); // ارتفاع البتلة
-          const v = (rand() - 0.5) * 2; // عرض البتلة
-          const cup = Math.sin(u * Math.PI) * 12 + 3;
-          const localX = Math.cos(baseA) * cup + v * 5.5;
-          const localZ = Math.sin(baseA) * cup + v * 3.5;
-          const localY = u * 24 - 6;
+    // 4) رؤوس التوليب الكثيفة متعددة الطبقات
+    blooms.forEach((bl, idx) => {
+      const petals = 6;
+      for (let p = 0; p < petals; p++) {
+        const baseA = (p / petals) * Math.PI * 2 + idx * 0.65;
+        for (let k = 0; k < 88; k++) {
+          const u = rand();
+          const v = (rand() - 0.5) * 2;
+          const cup = Math.sin(u * Math.PI) * 10.5 + 2.5;
+          const lx = Math.cos(baseA) * cup + v * 4.5;
+          const lz = Math.sin(baseA) * cup + v * 3.0;
+          const ly = u * 19 - 5;
 
-          const vein = 0.82 + 0.18 * Math.cos(v * 9);
-          const deep = 1 - u * 0.45;
-          const r = Math.min(255, (236 * vein - deep * 38) + rand() * 14);
-          const g = Math.min(255, (148 * vein - deep * 32) + rand() * 14);
-          const b = Math.min(255, (164 * vein - deep * 24) + rand() * 12);
+          const vein = 0.8 + 0.2 * Math.cos(v * 8);
+          const deepMix = bl.tone > 0.65 ? 1 : 0; // مزج وردي فاتح مع فوشيا أغمق
+          const r = Math.min(255, (238 - deepMix * 28) * vein + rand() * 12);
+          const g = Math.min(255, (152 - deepMix * 48) * vein + rand() * 12);
+          const bCol = Math.min(255, (168 - deepMix * 42) * vein + rand() * 10);
 
-          pushPt(
-            fc.cx + localX,
-            fc.cy + localY,
-            fc.cz + localZ,
-            r, g, b,
-            "tulip",
-            0.48 + (idx / flowerCenters.length) * 0.42 + u * 0.08
+          addPt(
+            bl.bx + lx, bl.by + ly, bl.bz + lz,
+            r, g, bCol,
+            0.44 + (idx / bloomCount) * 0.45 + u * 0.08,
+            2
           );
         }
       }
     });
 
     // 5) بتلات متطايرة حول الباقة
-    const floatingPetals = Array.from({ length: 95 }, () => ({
-      x: (rand() - 0.5) * 185,
-      y: (rand() - 0.5) * 240 + 20,
-      z: (rand() - 0.5) * 90,
-      vy: -(0.35 + rand() * 0.75),
-      vx: (rand() - 0.5) * 0.55,
+    const floaters = Array.from({ length: 85 }, () => ({
+      x: (rand() - 0.5) * 135,
+      y: (rand() - 0.5) * 165 + 10,
+      z: (rand() - 0.5) * 70,
+      vy: -(0.35 + rand() * 0.7),
+      vx: (rand() - 0.5) * 0.45,
       phase: rand() * Math.PI * 2,
-      size: 2 + Math.floor(rand() * 3),
-      tone: rand()
+      pink: rand() > 0.45
     }));
 
     const codeLines = [
-      "size, deep, loose = rng.uniform(0.85, 1.15), rng.uniform(0.45, 0.85), rng.uniform(0.35, 1.0)",
+      "rng.uniform(0.85, 1.15), rng.uniform(0.45, 0.85)",
       "path = self._stem_base, 0.055, STEM_COLOR, STEM_M)",
-      "axis = normalize(normal(path[1] - path[-1]) + rng.uniform(-0.20, 0.20, 3) * (0, 0, 0.13))",
+      "axis = normalize(normal(path[1] - path[-1]) + rng.uniform(-0.20, 0.20, 3))",
       "frame = lower_frame(axis, rng.uniform(0, TAU))",
       "knots = np.array([0.0, 0.14, 0.42, 0.75, 1.0])",
-      "closed = opened + loose * (np.array([0.04, 0.29, 0.63, 0.81, 0.95]) - closed)",
-      "u = np.linspace(-1, 1, int(1.25 * TULIP_HEIGHT / self.spacing))[None]",
-      "outline = np.sin(math.pi * (0.35 + 0.62 * s)) ** 0.65 * (1 - s ** 6) * 0.55",
+      "closed = np.array([0.0, 0.24, 0.55, 0.78, 0.92])",
+      "opened = closed + loose * (np.array([0.0, 0.22, 0.42, 0.61, 0.75]) - closed)",
+      "s = np.linspace(0, 1, int(1.25 * TULIP_HEIGHT / self.spacing))[:, None]",
+      "u = np.linspace(-1, 1, int(1.15 * self.spacing))[None]",
+      "outline = np.sin(math.pi * (0.35 + 0.62 * s)) ** 0.65 * (1 - s ** 6)",
       "for petal in range(6):",
       "    outer = petal % 2 == 0",
-      "    turn, tall, lean, wave = rng.uniform(-0.19, 0.10), rng.uniform(0.93, 1.06), rng.uniform(-0.03, 0.05), rng.uniform(0.03, 0.09)",
+      "    turn, tall, lean, wave = rng.uniform(-0.19, 0.10), rng.uniform(0.93, 1.06)",
       "    angle = TAU * petal / 6 + turn + math.radians(82) * outline * u",
       "    grids = []",
       "    for profile, flare in [(closed, 0.0), (opened, loose)]:",
       "        r = np.polyval(np.polyfit(knots, profile, 4), s) * FLIP_WIDTH",
-      "        r += r * (1.07 if outer else 0.96) + 0.066 * s * 0.07 * s",
-      "        r += r * lean * flare * s ** 2 + 0.020 * np.exp(-u / 0.10) * 2 * np.sin(math.pi * s)",
-      "        height = TULIP_HEIGHT * tall * s * (1.0 if outer else 1.04) + 0.035 * flare * s ** 6",
+      "        r += r * lean * flare * s ** 2 + 0.020 * np.exp(-u / 0.10)",
+      "        height = TULIP_HEIGHT * tall * s * (1.0 if outer else 1.04)",
       "        grids.append(surface_grid(r * np.cos(angle), height, r * np.sin(angle)))",
-      "    border = 0.70 + 0.07 * np.sin(17 * s + wave) + 0.05 * np.sin(31 * s + 2 * wave) * np.sign(u) * 0.30 * smoothstep(0.55, 1.0, s)",
+      "    border = 0.70 + 0.07 * np.sin(17 * s + wave) + 0.05 * np.sin(31 * s + 2 * wave)",
       "    flame = smoothstep(border - 0.20, border + 0.22, np.abs(u))",
       "    color = mix(rgb(PETAL_PALE), rgb(PETAL_PINK), flame * (0.55 + 0.45 * smoothstep(1.0, 0.6, s)))",
       "    heart = np.exp(-(w / (0.48 - 0.22 * s)) ** 2) * smoothstep(0.08, 0.40, s)",
       "    color = mix(color, rgb(PETAL_DEEP), np.clip(0.72 * heart + deep * 0.45 * flame, 0, 1))",
       "    vein = (0.5 + 0.5 * np.cos(u * 34 * (1 - 0.2 * s) + 0.5 * np.sin(5 * s + wave)) ** 3)",
       "    color = mix(color, rgb(PETAL_DEEP), 0.30 * vein * flame)",
-      "    color = mix(color, rgb(PETAL_PALE), 0.35 * np.exp(-(w / 0.07) ** 2) * smoothstep(0.95, 0.05, s) * smoothstep(0.1, 0.3, s))",
-      "    color = mix(color, rgb(PETAL_BASE), 0.05 * smoothstep(0.22, 0.02, s)) * np.ones_like(u)",
-      "    if not outer:",
-      "        color = color * (0.92 + 0.34 * smoothstep(0.35, 0.95, np.abs(u)) * smoothstep(0.90, 0.70, s))[..., None]",
-      "    for _ in range(DEM_PER_PETAL if outer else 0):",
-      "        ds = (u - rng.uniform(0.25, 0.85)) * TULIP_HEIGHT",
-      "        dw = (u - rng.uniform(-0.7, 0.7)) * 0.42",
-      "        drop = rng.uniform(0.015, 0.060)",
-      "        color = mix(color, rgb(255, 255, 255), 0.92 * np.exp(-(ds ** 2 + dw ** 2) / (0.75 * drop)) ** 2)",
-      "    self._add_patch(i, grids[0], sheet_normals(grids[0]), color, TULIP_P, grids[1], sheet_normals(grids[1]))",
-      "for j in range(7):",
-      "    out = np.array([math.cos(TAU * j / 6), 0.0, math.sin(TAU * j / 6)]) * (0.0 if j == 6 else 0.13)"
+      "    self._add_patch(-1, grids[0], sheet_normals(grids[0]), color)"
     ];
 
-    let start = performance.now();
+    const t0 = performance.now();
 
-    function draw(now) {
-      const elapsed = (now - start) / 1000;
-      const progress = Math.min(1, elapsed / 12.5); // بناء تدريجي يشبه الفيديو
+    function frame(now) {
+      const elapsed = (now - t0) / 1000;
+      const progress = Math.min(1, elapsed / 11);
 
       bctx.fillStyle = "#050506";
       bctx.fillRect(0, 0, PIX_W, PIX_H);
 
-      // إسقاط 3D مائل بزاوية شبه ثابتة مع حركة تنفس خفيفة
-      const yaw = -0.35 + Math.sin(elapsed * 0.55) * 0.12;
-      const pitch = 0.24;
+      const yaw = -0.32 + Math.sin(elapsed * 0.45) * 0.08;
+      const pitch = 0.18;
       const cy = Math.cos(yaw), sy = Math.sin(yaw);
       const cp = Math.cos(pitch), sp = Math.sin(pitch);
 
-      const projected = [];
-      for (let i = 0; i < points.length; i++) {
-        const p = points[i];
-        if (p.order > progress + 0.04) continue;
+      const proj = [];
+      for (let i = 0; i < pts.length; i++) {
+        const p = pts[i];
+        if (p.order > progress + 0.05) continue;
 
         let x = p.x * cy - p.z * sy;
         let z = p.x * sy + p.z * cy;
         let y = p.y * cp - z * sp;
         z = p.y * sp + z * cp;
 
-        const scale = 230 / (230 + z + 155);
-        const sx = Math.floor(PIX_W * 0.5 + x * scale);
-        const syPos = Math.floor(PIX_H * 0.43 - y * scale);
+        // تكبير واضح ليملأ منتصف الشاشة كما في الفيديو
+        const scale = 210 / (210 + z + 92);
+        const sx = (PIX_W * 0.5 + x * scale) | 0;
+        const syPos = (PIX_H * 0.56 - y * scale) | 0;
+        const fade = Math.min(1, (progress + 0.05 - p.order) * 16);
 
-        const fade = Math.min(1, (progress + 0.04 - p.order) * 14);
-        projected.push({
+        proj.push({
           sx, sy: syPos, z,
           r: (p.r * fade) | 0,
           g: (p.g * fade) | 0,
-          b: (p.b * fade) | 0
+          b: (p.b * fade) | 0,
+          size: p.size
         });
       }
 
-      projected.sort((a, b) => b.z - a.z);
-      for (let i = 0; i < projected.length; i++) {
-        const q = projected[i];
+      proj.sort((a, b) => b.z - a.z);
+      for (let i = 0; i < proj.length; i++) {
+        const q = proj[i];
         if (q.sx < 0 || q.sx >= PIX_W || q.sy < 0 || q.sy >= PIX_H) continue;
         bctx.fillStyle = `rgb(${q.r},${q.g},${q.b})`;
-        bctx.fillRect(q.sx, q.sy, 2, 2);
+        bctx.fillRect(q.sx, q.sy, q.size, q.size);
       }
 
-      // بتلات متطايرة
-      for (const pt of floatingPetals) {
-        pt.y += pt.vy;
-        pt.x += pt.vx + Math.sin(elapsed * 1.4 + pt.phase) * 0.25;
-        if (pt.y < -95) pt.y = 125;
-        const sx = Math.floor(PIX_W * 0.5 + pt.x * 0.85);
-        const syPos = Math.floor(PIX_H * 0.42 - pt.y * 0.72);
-        bctx.fillStyle = pt.tone > 0.5 ? "#e99aa8" : "#c87d8c";
-        bctx.fillRect(sx, syPos, pt.size, pt.size);
+      for (const f of floaters) {
+        f.y += f.vy;
+        f.x += f.vx + Math.sin(elapsed * 1.3 + f.phase) * 0.22;
+        if (f.y < -85) f.y = 95;
+        const sx = (PIX_W * 0.5 + f.x) | 0;
+        const syPos = (PIX_H * 0.52 - f.y) | 0;
+        bctx.fillStyle = f.pink ? "#ef9aa8" : "#c87d8c";
+        bctx.fillRect(sx, syPos, 2, 2);
       }
 
       ctx.drawImage(buf, 0, 0, canvas.width, canvas.height);
 
-      // تحديث سطور الكود بالأسفل
-      const lineOffset = Math.floor(elapsed * 2.2) % codeLines.length;
-      const viewLines = [];
-      for (let k = 0; k < 18; k++) {
-        const idx = (lineOffset + k) % codeLines.length;
-        const num = 292 + idx;
-        viewLines.push(`<span class="line-num">${num}</span>${codeLines[idx]}`);
+      const offset = Math.floor(elapsed * 1.4) % codeLines.length;
+      const out = [];
+      for (let k = 0; k < 16; k++) {
+        const idx = (offset + k) % codeLines.length;
+        out.push(`<span class="ln">${293 + idx}</span>${codeLines[idx]}`);
       }
-      codePanel.innerHTML = viewLines.join("\n");
+      codePanel.innerHTML = out.join("\n");
 
-      requestAnimationFrame(draw);
+      requestAnimationFrame(frame);
     }
 
-    requestAnimationFrame(draw);
+    requestAnimationFrame(frame);
   </script>
 </body>
 </html>
