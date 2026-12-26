@@ -1,338 +1,121 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Voxel Tulip Bouquet</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body {
-      width: 100%;
-      height: 100%;
-      background: #060608;
-      overflow: hidden;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    }
-    canvas#scene {
-      width: 100vw;
-      height: 100vh;
-      display: block;
-    }
-    .tag {
-      position: fixed;
-      left: 12px;
-      bottom: 24.5vh;
-      background: #101013;
-      color: rgba(240, 240, 245, 0.9);
-      border: 1px solid rgba(255,255,255,0.08);
-      padding: 3px 8px;
-      font-size: 11px;
-      border-radius: 3px;
-      pointer-events: none;
-      z-index: 2;
-    }
-    .code-panel {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: 24vh;
-      padding: 8px 12px;
-      background: #060608;
-      border-top: 1px solid rgba(255,255,255,0.06);
-      color: rgba(235, 235, 242, 0.85);
-      font-size: 11px;
-      line-height: 1.42;
-      white-space: pre;
-      overflow: hidden;
-      pointer-events: none;
-      z-index: 2;
-    }
-    .ln {
-      color: rgba(145, 145, 162, 0.55);
-      display: inline-block;
-      width: 34px;
-      user-select: none;
-    }
-    .replay {
-      position: fixed;
-      top: 12px;
-      right: 12px;
-      z-index: 3;
-      background: rgba(255,255,255,0.08);
-      color: #f4f4f6;
-      border: 1px solid rgba(255,255,255,0.16);
-      padding: 5px 10px;
-      border-radius: 6px;
-      font-size: 11px;
-      cursor: pointer;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>كل سنة وأنت طيب ✨ 2027</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0c1238;color:#fff6dc;font-family:"Segoe UI",Tahoma,sans-serif;min-height:100vh;overflow:hidden;text-align:center}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+main{position:relative;height:100vh;overflow-y:auto;justify-content:safe center!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px}
+button{font:inherit;cursor:pointer;color:inherit;border:0;background:none}
+.hide{display:none!important}
+#gift{font-size:1.3rem}
+#gift span{display:block;font-size:8rem;animation:shake 1.4s infinite}
+@keyframes shake{0%,60%,100%{transform:rotate(0)}70%,90%{transform:rotate(-9deg)}80%{transform:rotate(9deg)}}
+#count{font-size:9rem;font-weight:900;color:#ffd166;text-shadow:0 0 40px #b36bff}
+#year{font-size:clamp(4rem,24vw,9rem);font-weight:900;line-height:1;color:#ffd166;text-shadow:0 0 20px #ffd166,0 0 60px #b36bff}
+#msg{font-size:1.5rem;line-height:1.8;max-width:22em;white-space:pre-line;min-height:5.4em}
+#wishBtn{background:#ffd166;color:#0c1238;font-weight:700;font-size:1.15rem;padding:13px 30px;border-radius:40px}
+#wish{font-size:1.2rem;color:#d9b8ff;min-height:3.6em}
+#mute{position:fixed;top:12px;left:12px;font-size:1.6rem;z-index:2}
+</style>
 </head>
 <body>
-  <button class="replay" id="replayBtn">Replay</button>
-  <canvas id="scene"></canvas>
-  <div class="tag">diamondart.dev</div>
-  <div class="code-panel" id="codePanel"></div>
+<canvas id="c"></canvas>
+<button id="mute" aria-label="كتم الصوت">🔊</button>
+<main>
+  <button id="gift"><span>🎁</span>دوس عليا</button>
+  <div id="count" class="hide"></div>
+  <div id="year" class="hide">2027</div>
+  <p id="msg" class="hide"></p>
+  <button id="wishBtn" class="hide">رسالة ليك</button>
+  <p id="wish" class="hide"></p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const c=$('c'),x=c.getContext('2d');
+let W,H,stars=[],parts=[];
+function size(){
+  W=c.width=innerWidth;H=c.height=innerHeight;
+  stars=Array.from({length:110},()=>({x:Math.random()*W,y:Math.random()*H,p:Math.random()*7}));
+}
+size();addEventListener('resize',size);
 
-  <script>
-    const canvas = document.getElementById("scene");
-    const ctx = canvas.getContext("2d");
-    const codePanel = document.getElementById("codePanel");
-    const replayBtn = document.getElementById("replayBtn");
+const colors=['#ffd166','#b36bff','#ff6fae','#5ee7ff','#ffffff'];
+function boom(px,py){
+  const col=colors[Math.random()*colors.length|0];
+  for(let i=0;i<70;i++){
+    const a=Math.random()*6.283,s=Math.random()*5+1;
+    parts.push({x:px,y:py,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1,col});
+  }
+}
+function draw(t){
+  x.clearRect(0,0,W,H);
+  x.fillStyle='#fff';
+  for(const s of stars){x.globalAlpha=.3+.7*Math.abs(Math.sin(t/900+s.p));x.fillRect(s.x,s.y,2,2)}
+  parts=parts.filter(p=>p.l>0);
+  for(const p of parts){
+    p.x+=p.vx;p.y+=p.vy;p.vy+=.05;p.vx*=.98;p.l-=.012;
+    x.globalAlpha=Math.max(p.l,0);x.fillStyle=p.col;
+    x.beginPath();x.arc(p.x,p.y,2.5,0,7);x.fill();
+  }
+  x.globalAlpha=1;
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
 
-    let W = 0, H = 0, dpr = 1;
-    function resize() {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      W = window.innerWidth;
-      H = window.innerHeight;
-      canvas.width = Math.floor(W * dpr);
-      canvas.height = Math.floor(H * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-    window.addEventListener("resize", resize);
-    resize();
+let ac,vol,muted=false;
+function music(){
+  if(ac)return;
+  const A=window.AudioContext||window.webkitAudioContext;
+  if(!A)return;
+  ac=new A();vol=ac.createGain();vol.gain.value=muted?0:1;vol.connect(ac.destination);
+  const notes=[262,330,392,523,220,262,330,440,175,220,262,349,196,247,294,392];
+  let i=0;
+  (function play(){
+    const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;
+    o.type='sine';o.frequency.value=notes[i++%notes.length];
+    g.gain.setValueAtTime(.001,n);
+    g.gain.linearRampToValueAtTime(.07,n+.08);
+    g.gain.exponentialRampToValueAtTime(.001,n+1.6);
+    o.connect(g);g.connect(vol);o.start(n);o.stop(n+1.7);
+    setTimeout(play,650);
+  })();
+}
+$('mute').onclick=()=>{
+  muted=!muted;$('mute').textContent=muted?'🔇':'🔊';
+  if(vol)vol.gain.value=muted?0:1;
+};
 
-    let seed = 90210;
-    function rand() {
-      seed = (seed * 1664525 + 1013904223) >>> 0;
-      return seed / 4294967296;
-    }
+addEventListener('pointerdown',e=>{if(e.target.id!=='mute'){music();boom(e.clientX,e.clientY)}});
 
-    const voxels = [];
-    const occupied = new Set();
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const show=id=>$(id).classList.remove('hide');
+const hide=id=>$(id).classList.add('hide');
+const name=new URLSearchParams(location.search).get('name')||'يا غالي';
+const greet=name==='يا غالي'?name:'يا '+name;
 
-    function addCube(gx, gy, gz, baseRgb, order, ao = 1) {
-      const x = Math.round(gx);
-      const y = Math.round(gy);
-      const z = Math.round(gz);
-      const key = `${x},${y},${z}`;
-      if (occupied.has(key)) return;
-      occupied.add(key);
-      voxels.push({ x, y, z, rgb: baseRgb, order, ao });
-    }
+$('gift').onclick=async()=>{
+  music();hide('gift');
+  for(let i=0;i<6;i++)setTimeout(()=>boom(Math.random()*W,Math.random()*H*.6),i*150);
+  show('count');
+  for(const n of [3,2,1]){$('count').textContent=n;boom(W/2,H/2);await wait(900)}
+  hide('count');show('year');show('msg');
+  setInterval(()=>boom(Math.random()*W,Math.random()*H*.5),1300);
+  for(const ch of 'كل سنة وأنت طيب '+greet+'، وسنة سعيدة عليك 💛\nادخلها وأنت متفائل، اللي تعبك زمان بقى قوة فيك، ولسه أحلى أيامك جاية. ابدأ بخطوة، وربنا هيكمل معاك ✨'){
+    $('msg').textContent+=ch;await wait(65);
+  }
+  show('wishBtn');show('wish');
+};
 
-    // 1) لفّة ورق الكرافت المنسوجة
-    for (let layer = 0; layer < 44; layer++) {
-      const t = layer / 43;
-      const y = -36 + t * 56;
-      const rOuter = 7 + Math.pow(t, 0.78) * 29;
-      const tiltX = (t - 0.25) * 14;
-      const steps = Math.floor(28 + t * 62);
-
-      for (let s = 0; s < steps; s++) {
-        const ang = (s / steps) * Math.PI * 2;
-        const fold = Math.sin(ang * 5 + t * 2.2) * 1.4;
-        const r = rOuter + fold;
-
-        for (let thick = 0; thick < 2; thick++) {
-          const rr = r - thick * 1.25;
-          const x = Math.cos(ang) * rr + tiltX;
-          const z = Math.sin(ang) * rr * 0.85;
-
-          const weave = ((layer + s + thick) % 2 === 0 ? 1.06 : 0.86);
-          const shade = (0.76 + 0.24 * Math.cos(ang - 0.6)) * weave;
-          const col = [
-            Math.min(255, 198 * shade),
-            Math.min(255, 165 * shade),
-            Math.min(255, 124 * shade)
-          ];
-          addCube(x, y, z, col, 0.04 + t * 0.24, 0.92);
-        }
-      }
-    }
-
-    // 2) شريط الساتان + فيونكة في المنتصف
-    const ribbonY = -17;
-    for (let a = 0; a < 90; a++) {
-      const ang = (a / 90) * Math.PI * 2;
-      const r = 13.8;
-      for (let dy = -3; dy <= 3; dy++) {
-        const sh = 0.78 + 0.22 * Math.cos(ang - 0.5);
-        addCube(
-          Math.cos(ang) * r + 1.5,
-          ribbonY + dy,
-          Math.sin(ang) * r * 0.85,
-          [226 * sh, 134 * sh, 148 * sh],
-          0.26,
-          1
-        );
-      }
-    }
-    for (let side of [-1, 1]) {
-      for (let u = 0; u <= 1; u += 0.08) {
-        for (let v = -1; v <= 1; v += 0.25) {
-          const bx = side * (2 + u * 11.5) + 1.5;
-          const by = ribbonY + v * (3.2 + Math.sin(u * Math.PI) * 3.8);
-          const bz = 13.5 + (1 - Math.abs(v)) * 2.5;
-          const sh = 0.85 + 0.15 * u;
-          addCube(bx, by, bz, [235 * sh, 146 * sh, 160 * sh], 0.30, 1);
-        }
-      }
-      for (let d = 0; d < 14; d++) {
-        const p = d / 13;
-        addCube(
-          side * (3.5 + p * 8.5) + 1.5,
-          ribbonY - 2.5 - p * 14,
-          13.2 - p * 1.5,
-          [214, 122, 138],
-          0.32 + p * 0.04,
-          0.95
-        );
-      }
-    }
-    for (let dx = -2; dx <= 2; dx++) {
-      for (let dy = -2; dy <= 2; dy++) {
-        addCube(dx + 1.5, ribbonY + dy, 15.2, [202, 110, 126], 0.31, 1);
-      }
-    }
-
-    // 3) السيقان الخضراء
-    const flowers = [];
-    const totalFlowers = 19;
-    for (let i = 0; i < totalFlowers; i++) {
-      const ring = i < 6 ? 0.45 : (i < 13 ? 0.78 : 1.0);
-      const ang = (i * 2.39996) + (rand() - 0.5) * 0.25;
-      const fx = Math.cos(ang) * 28 * ring + 7;
-      const fz = Math.sin(ang) * 18 * ring;
-      const fy = 22 + ring * 18 + (rand() - 0.5) * 11;
-      flowers.push({
-        x: fx, y: fy, z: fz,
-        yaw: ang + Math.PI * 0.5,
-        deep: rand() > 0.45
-      });
-
-      for (let s = 0; s < 16; s++) {
-        const p = s / 16;
-        addCube(
-          1.5 * (1 - p) + fx * p,
-          -14 + (fy + 4) * p,
-          fz * p,
-          [66 + p * 22, 112 + p * 24, 58 + p * 12],
-          0.25 + p * 0.2,
-          0.85
-        );
-      }
-    }
-
-    // 4) رؤوس التوليب الحمراء
-    flowers.forEach((fl, idx) => {
-      const petals = 6;
-      for (let p = 0; p < petals; p++) {
-        const pAng = fl.yaw + (p / petals) * Math.PI * 2;
-        const isOuter = p % 2 === 0;
-        const heightSteps = 11;
-        const widthSteps = 9;
-
-        for (let h = 0; h <= heightSteps; h++) {
-          const s = h / heightSteps;
-          const cupR = (isOuter ? 6.8 : 4.8) * Math.sin(0.35 + s * 1.45) + 1.1;
-          const yOff = s * (isOuter ? 10.8 : 11.8);
-
-          for (let w = -widthSteps; w <= widthSteps; w++) {
-            const u = w / widthSteps;
-            const edgeFactor = Math.cos(u * Math.PI * 0.5);
-            if (edgeFactor < 0.15) continue;
-
-            const a = pAng + u * (isOuter ? 0.52 : 0.42);
-            const r = cupR * (0.85 + 0.22 * edgeFactor) + s * (isOuter ? 2.4 : 0.8);
-
-            const vx = fl.x + Math.cos(a) * r;
-            const vz = fl.z + Math.sin(a) * r;
-            const vy = fl.y + yOff - Math.abs(u) * 1.4;
-
-            const flame = Math.pow(s, 0.85);
-            const heart = Math.exp(-Math.pow(u * 1.7, 2)) * (1 - s * 0.45);
-            const vein = 0.9 + 0.1 * Math.cos(u * 14 + s * 6);
-
-            let rCol = 225 * flame + 155 * (1 - flame);
-            let gCol = 32 * flame + 12 * (1 - flame);
-            let bCol = 42 * flame + 18 * (1 - flame);
-
-            if (fl.deep) {
-              rCol = rCol * (1 - 0.15 * heart) + 135 * 0.15 * heart;
-              gCol = gCol * (1 - 0.35 * heart) + 8 * 0.35 * heart;
-              bCol = bCol * (1 - 0.25 * heart) + 16 * 0.25 * heart;
-            }
-
-            addCube(
-              vx, vy, vz,
-              [
-                Math.min(255, rCol * vein),
-                Math.min(255, gCol * vein),
-                Math.min(255, bCol * vein)
-              ],
-              0.44 + (idx / totalFlowers) * 0.48 + s * 0.06,
-              0.75 + 0.25 * edgeFactor
-            );
-          }
-        }
-      }
-    });
-
-    // بتلات متطايرة حمراء
-    const petals = Array.from({ length: 24 }, () => ({
-      x: (rand() - 0.5) * 95,
-      y: (rand() - 0.5) * 95 + 10,
-      z: (rand() - 0.5) * 35,
-      vy: -0.16 - rand() * 0.25,
-      vx: (rand() - 0.5) * 0.18,
-      phase: rand() * Math.PI * 2,
-      size: 2.2 + rand() * 2.2
-    }));
-
-    const codeLines = [
-      "for profile, flare in [(closed, 0.0), (opened, loose)]:",
-      "    r = np.polyval(np.polyfit(knots, profile, 4), s) * FLIP_WIDTH",
-      "    r += r * lean * flare * s ** 2 + 0.020 * np.exp(-u / 0.10)",
-      "    height = TULIP_HEIGHT * tall * s * (1.0 if outer else 1.04)",
-      "    grids.append(surface_grid(r * np.cos(angle), height, r * np.sin(angle)))",
-      "border = 0.70 + 0.07 * np.sin(17 * s + wave) + 0.05 * np.sin(31 * s + 2 * wave)",
-      "flame = smoothstep(border - 0.20, border + 0.22, np.abs(u))",
-      "color = mix(rgb(PETAL_PALE), rgb(PETAL_RED), flame * (0.55 + 0.45 * smoothstep(1.0, 0.6, s)))",
-      "heart = np.exp(-(w / (0.48 - 0.22 * s)) ** 2) * smoothstep(0.08, 0.40, s)",
-      "color = mix(color, rgb(PETAL_DEEP), np.clip(0.72 * heart + deep * 0.45 * flame, 0, 1))",
-      "vein = (0.5 + 0.5 * np.cos(u * 34 * (1 - 0.2 * s) + 0.5 * np.sin(5 * s + wave)) ** 3)",
-      "color = mix(color, rgb(PETAL_DEEP), 0.30 * vein * flame)",
-      "self._add_patch(-1, grids[0], sheet_normals(grids[0]), color)"
-    ];
-
-    let startTime = performance.now();
-    replayBtn.addEventListener("click", () => { startTime = performance.now(); });
-
-    function drawIsoCube(sx, sy, s, rgb, ao) {
-      const [r, g, b] = rgb;
-      const top = `rgb(${Math.min(255, r * 1.12 * ao)|0},${Math.min(255, g * 1.12 * ao)|0},${Math.min(255, b * 1.12 * ao)|0})`;
-      const left = `rgb(${(r * 0.88 * ao)|0},${(g * 0.88 * ao)|0},${(b * 0.88 * ao)|0})`;
-      const right = `rgb(${(r * 0.64 * ao)|0},${(g * 0.64 * ao)|0},${(b * 0.64 * ao)|0})`;
-
-      const h = s * 0.52;
-      ctx.fillStyle = top;
-      ctx.beginPath();
-      ctx.moveTo(sx, sy - s);
-      ctx.lineTo(sx + s * 0.9, sy - h);
-      ctx.lineTo(sx, sy);
-      ctx.lineTo(sx - s * 0.9, sy - h);
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.fillStyle = left;
-      ctx.beginPath();
-      ctx.moveTo(sx - s * 0.9, sy - h);
-      ctx.lineTo(sx, sy);
-      ctx.lineTo(sx, sy + s * 0.95);
-      ctx.lineTo(sx - s * 0.9, sy + h * 0.85);
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.fillStyle = right;
-      ctx.beginPath();
-      ctx.moveTo(sx + s * 0.9, sy - h);
-      ctx.lineTo(sx + s * 0.9, sy + h * 0.85);
-      ctx.lineTo(sx, sy + s * 0.95);
-      ctx.lineTo(sx, sy);
-      ctx.closePath();
-      ctx.fill();
-    }
-
-    function render(
+const wishes=['السنة دي بتاعتك، ادخلها بقلب جامد','كل يوم جديد فرصة جديدة، ما تضيعهاش','حلمك مش بعيد، خطوة ورا خطوة هتوصل','اللي راح علّمك، واللي جاي هيفرّحك','أنت أقوى بكتير مما تتخيل','ما تستعجلش، كل حاجة حلوة ليها وقتها','اضحك وتفاءل، الخير جاي في السكة','ربنا شايل لك فرحة تنسيك أي تعب','ابدأ من النهارده، ولو بحاجة صغيرة','سنة سعيدة عليك، وتحقق فيها كل اللي نفسك فيه'];
+let last=-1;
+$('wishBtn').onclick=()=>{
+  let i;do{i=Math.random()*wishes.length|0}while(i===last);
+  last=i;$('wish').textContent='✨ '+wishes[i];
+};
+</script>
+</body>
+</html>
