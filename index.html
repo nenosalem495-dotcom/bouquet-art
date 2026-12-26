@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>كل سنة وأنت طيب ✨ 2027</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:#0c1238;color:#fff6dc;font-family:"Segoe UI",Tahoma,sans-serif;min-height:100vh;overflow:hidden;text-align:center}
@@ -15,20 +16,99 @@ button{font:inherit;cursor:pointer;color:inherit;border:0;background:none}
 #gift span{display:block;font-size:8rem;animation:shake 1.4s infinite}
 @keyframes shake{0%,60%,100%{transform:rotate(0)}70%,90%{transform:rotate(-9deg)}80%{transform:rotate(9deg)}}
 #count{font-size:9rem;font-weight:900;color:#ffd166;text-shadow:0 0 40px #b36bff}
-#year{font-size:clamp(4rem,24vw,9rem);font-weight:900;line-height:1;color:#ffd166;text-shadow:0 0 20px #ffd166,0 0 60px #b36bff}
+#year{font-size:clamp(1rem,5.6vw,1.7rem);font-weight:900;line-height:1.35;color:#ff2b3d;text-shadow:0 0 12px #ff2b3d99;flex-shrink:0}
+.star{font-size:2.2em}
+.trunk{width:1.8em;height:1.6em;margin:2px auto 0;background:#a81222;border-radius:4px}
 #msg{font-size:1.5rem;line-height:1.8;max-width:22em;white-space:pre-line;min-height:5.4em}
 #wishBtn{background:#ffd166;color:#0c1238;font-weight:700;font-size:1.15rem;padding:13px 30px;border-radius:40px}
 #wish{font-size:1.2rem;color:#d9b8ff;min-height:3.6em}
 #mute{position:fixed;top:12px;left:12px;font-size:1.6rem;z-index:2}
+#left{display:flex;direction:ltr;gap:8px;justify-content:center;perspective:400px;flex-shrink:0}
+.unit{font-size:.85rem;color:#d9b8ff}
+.card{width:68px;height:78px;line-height:78px;margin-bottom:6px;border-radius:10px;font-size:2.4rem;font-weight:900;color:#ffd166;background:linear-gradient(#2b2f63 49%,#05071c 49%,#05071c 51%,#1d2150 51%);box-shadow:0 6px 16px #0008;font-variant-numeric:tabular-nums}
+.flip{animation:flip .5s ease-out}
+@keyframes flip{from{transform:rotateX(-90deg);filter:brightness(2)}to{transform:rotateX(0)}}
+main{height:100vh;height:100dvh;justify-content:flex-start!important;gap:14px;padding:56px 16px 24px}
+main>*{flex-shrink:0}
+#gift,#count{margin:auto 0}
+#msg{width:100%;max-width:380px;min-height:0;font-size:1.15rem;line-height:1.9;padding:16px 18px;background:#070b26d9;border:1px solid #ffd16666;border-radius:18px}
+#msg b{display:block;font-size:1.35rem;color:#ffd166;margin-bottom:6px}
+.ghost{visibility:hidden}
+#wishBtn{width:100%;max-width:380px}
+#wish{width:100%;max-width:380px;height:88px;min-height:0;display:flex;align-items:center;justify-content:center;padding:8px 14px;font-size:1.1rem;line-height:1.6;background:#070b26d9;border-radius:14px}
+.later{visibility:hidden}
+body{background:linear-gradient(#b3101f,#5c0410);color:#fff}
+#msg,#wish{background:#fff;color:#7a0715;border:3px solid #ffd166}
+#msg b{color:#c8102e}
+#wishBtn{background:#fff;color:#c8102e;border:3px solid #ffd166}
+#year{background:#fff;border-radius:22px;padding:8px 20px 12px;border:3px solid #ffd166;text-shadow:none;color:#d0101f}
+.trunk{background:#111}
+.card{color:#c8102e;background:linear-gradient(#fff 49%,#111 49%,#111 51%,#f1f1f1 51%)}
+.unit{color:#fff}
+#count{color:#fff;text-shadow:0 0 30px #ffd166}
+#gift span{filter:drop-shadow(0 0 18px #fff8)}
+body{background:linear-gradient(#1f4a39,#12301f);color:#f7f1e3}
+#year{display:flex;gap:6px;justify-content:center;background:none;border:0;padding:30px 0 0;line-height:1}
+.santa{position:relative;font-size:clamp(4rem,23vw,6.5rem)}
+.santa b{display:block;font-weight:900;background:linear-gradient(#a8323a 56%,#222 56%,#222 70%,#a8323a 70%,#a8323a 82%,#f7f1e3 82%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 3px #0008)}
+.hat{position:absolute;top:-22px;left:12%;width:70%;height:34px;background:#a8323a;clip-path:polygon(0 100%,55% 0,100% 100%);transform:rotate(12deg)}
+.santa::after{content:"";position:absolute;top:8px;left:8%;width:80%;height:9px;border-radius:9px;background:#f7f1e3;transform:rotate(8deg)}
+.santa::before{content:"";position:absolute;top:-27px;left:52%;width:13px;height:13px;border-radius:50%;background:#f7f1e3;z-index:1}
+.buckle{position:absolute;top:60%;left:50%;width:14px;height:12px;margin-left:-7px;border:3px solid #d8b56a;border-radius:2px}
+#msg,#wish{background:#f7f1e3;color:#24402f;border:2px solid #5f8a6b}
+#msg b{color:#96303a}
+#wishBtn{background:#96303a;color:#f7f1e3;border:2px solid #d8b56a}
+.card{color:#96303a;background:linear-gradient(#f7f1e3 49%,#24402f 49%,#24402f 51%,#ece4d0 51%)}
+.unit{color:#f7f1e3}
+#count{color:#f7f1e3;text-shadow:0 0 24px #d8b56a}
+body{background:linear-gradient(#24503c,#1b3b2d 60%,#4a2029)}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:10px;z-index:1;background:repeating-linear-gradient(90deg,#b5474e 0 25px,#d9b95c 25px 50px,#5f9270 50px 75px,#f7f1e3 75px 100px)}
+.unit:nth-child(even) .card{color:#2f6a49}
+.santa:nth-child(2) b{background-image:linear-gradient(#5f9270 56%,#222 56%,#222 70%,#5f9270 70%,#5f9270 82%,#f7f1e3 82%)}
+.santa:nth-child(3) b{background-image:linear-gradient(#d9b95c 56%,#222 56%,#222 70%,#d9b95c 70%,#d9b95c 82%,#f7f1e3 82%)}
+#msg{border-color:#d9b95c}
+#wish{border-color:#b5474e}
+#msg{position:relative;margin-top:14px;padding:30px 22px 20px;background:rgba(12,32,23,.78);color:#efe8d6;border:1px solid #d9b95c99;border-radius:120px 120px 22px 22px/48px 48px 22px 22px;outline:1px solid #d9b95c44;outline-offset:5px;box-shadow:0 14px 34px #0007;font-family:"Amiri","Noto Naskh Arabic",serif;font-size:1.2rem;line-height:1.85}
+#msg::before{content:"🎄";position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-size:2rem}
+#msg b{color:#e6c979;font-size:clamp(1.1rem,5.4vw,1.45rem);padding-bottom:8px;margin-bottom:10px;border-bottom:1px solid #d9b95c55}
+#wish{background:rgba(12,32,23,.6);color:#f0dca4;border:1px dashed #d9b95c88;font-family:"Amiri","Noto Naskh Arabic",serif;font-size:1.25rem}
+#wishBtn{background:linear-gradient(#a8444c,#86313a);color:#f7f1e3;border:1px solid #d9b95c;box-shadow:0 6px 18px #0006}
+#gift{padding:18px 46px;font-size:1.4rem;font-weight:700;color:#f7f1e3;background:linear-gradient(#a8444c,#7d2a33);border:2px solid #d9b95c;border-radius:50px;outline:1px solid #d9b95c66;outline-offset:6px;animation:glow 2s ease-in-out infinite}
+@keyframes glow{0%,100%{box-shadow:0 0 8px #d9b95c55}50%{box-shadow:0 0 28px #d9b95caa}}
+main{gap:8px;padding:30px 14px 14px}
+#mute{top:auto;bottom:6px}
+.card{width:58px;height:58px;line-height:58px;font-size:1.9rem;margin-bottom:2px}
+.unit{font-size:.75rem;line-height:1.3}
+#year{padding-top:22px}
+.santa{font-size:clamp(3rem,17vw,4.6rem)}
+.hat{top:-16px;height:25px}.santa::before{top:-20px;width:10px;height:10px}.santa::after{top:5px;height:7px}
+.buckle{width:11px;height:9px;margin-left:-5px;border-width:2px}
+#msg{margin-top:12px;padding:20px 16px 10px;font-size:1.02rem;line-height:1.65}
+#msg b{font-size:clamp(1rem,4.8vw,1.25rem);margin-bottom:4px;padding-bottom:4px}
+#msg::before{top:-18px;font-size:1.5rem}
+#wishBtn{padding:8px 20px;font-size:1.05rem}
+#wish{height:68px;font-size:1.05rem;line-height:1.5}
+main{perspective:900px}
+#left,#year,#msg,#wishBtn,#wish{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s ease-out}
+.card{box-shadow:0 1px 0 #cfc5ad,0 3px 0 #bfb499,0 5px 0 #a89d84,0 12px 14px #0009,inset 0 2px 2px #fff}
+.santa b{filter:drop-shadow(1px 1px 0 #6d1d25) drop-shadow(1px 1px 0 #5a171e) drop-shadow(2px 2px 0 #3f1015) drop-shadow(3px 8px 6px #0009)}
+.hat{background:linear-gradient(90deg,#6d1d25,#d4555f 55%,#8d2a33)}
+.santa::before{background:radial-gradient(circle at 35% 30%,#fff,#b9b1a0)}
+.santa::after{background:linear-gradient(#fff,#c4bca9);box-shadow:0 3px 4px #0007}
+#msg{box-shadow:0 2px 0 #8c7739,0 6px 0 #5c4e26,0 20px 30px #000a,inset 0 2px 8px #ffffff22}
+#wish{box-shadow:0 5px 0 #07150e,0 14px 20px #0008,inset 0 2px 6px #ffffff1a}
+#wishBtn,#gift{background:linear-gradient(#d4606a,#a0353f 50%,#77222b);box-shadow:inset 0 2px 3px #ffffff77,0 6px 0 #4d141a,0 14px 18px #000a;animation:none;text-shadow:0 2px 2px #0008}
+#wishBtn:active,#gift:active{translate:0 5px;box-shadow:inset 0 2px 3px #ffffff55,0 1px 0 #4d141a,0 5px 8px #000a}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <button id="mute" aria-label="كتم الصوت">🔊</button>
 <main>
-  <button id="gift"><span>🎁</span>دوس عليا</button>
+  <div id="left"></div>
+  <button id="gift">افتح هديتك ✨</button>
   <div id="count" class="hide"></div>
-  <div id="year" class="hide">2027</div>
+  <div id="year" class="hide" dir="ltr" aria-label="2027"><span class="santa"><i class="hat"></i><b>2</b><i class="buckle"></i></span><span class="santa"><i class="hat"></i><b>0</b><i class="buckle"></i></span><span class="santa"><i class="hat"></i><b>2</b><i class="buckle"></i></span><span class="santa"><i class="hat"></i><b>7</b><i class="buckle"></i></span></div>
   <p id="msg" class="hide"></p>
   <button id="wishBtn" class="hide">رسالة ليك</button>
   <p id="wish" class="hide"></p>
@@ -39,11 +119,11 @@ const c=$('c'),x=c.getContext('2d');
 let W,H,stars=[],parts=[];
 function size(){
   W=c.width=innerWidth;H=c.height=innerHeight;
-  stars=Array.from({length:110},()=>({x:Math.random()*W,y:Math.random()*H,p:Math.random()*7}));
+  stars=Array.from({length:130},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2.5+1,v:Math.random()*.8+.4,p:Math.random()*7}));
 }
 size();addEventListener('resize',size);
 
-const colors=['#ffd166','#b36bff','#ff6fae','#5ee7ff','#ffffff'];
+const colors=['#f7f1e3','#d9b95c','#c4555c','#7fae8a'];
 function boom(px,py){
   const col=colors[Math.random()*colors.length|0];
   for(let i=0;i<70;i++){
@@ -54,7 +134,12 @@ function boom(px,py){
 function draw(t){
   x.clearRect(0,0,W,H);
   x.fillStyle='#fff';
-  for(const s of stars){x.globalAlpha=.3+.7*Math.abs(Math.sin(t/900+s.p));x.fillRect(s.x,s.y,2,2)}
+  for(const f of stars){
+    f.y+=f.v*f.r*.6;f.x+=Math.sin(t/1200+f.p)*.3;
+    if(f.y>H){f.y=-5;f.x=Math.random()*W}
+    x.globalAlpha=.3+f.r/5;x.shadowColor='#fff';x.shadowBlur=f.r*3;x.beginPath();x.arc(f.x,f.y,f.r,0,7);x.fill();
+  }
+  x.shadowBlur=0;
   parts=parts.filter(p=>p.l>0);
   for(const p of parts){
     p.x+=p.vx;p.y+=p.vy;p.vy+=.05;p.vx*=.98;p.l-=.012;
@@ -103,19 +188,55 @@ $('gift').onclick=async()=>{
   show('count');
   for(const n of [3,2,1]){$('count').textContent=n;boom(W/2,H/2);await wait(900)}
   hide('count');show('year');show('msg');
-  setInterval(()=>boom(Math.random()*W,Math.random()*H*.5),1300);
-  for(const ch of 'كل سنة وأنت طيب '+greet+'، وسنة سعيدة عليك 💛\nادخلها وأنت متفائل، اللي تعبك زمان بقى قوة فيك، ولسه أحلى أيامك جاية. ابدأ بخطوة، وربنا هيكمل معاك ✨'){
-    $('msg').textContent+=ch;await wait(65);
-  }
+  for(let i=1;i<=4;i++)setTimeout(()=>boom(Math.random()*W,Math.random()*H*.5),i*900);
+  const title='كل سنة وأنت طيب '+greet+' 💛';
+  const body='وسنة سعيدة عليك\nادخلها وأنت متفائل، اللي تعبك زمان بقى قوة فيك، ولسه أحلى أيامك جاية.\nابدأ بخطوة، وربنا هيكمل معاك ✨';
+  const msg=$('msg');
+  msg.innerHTML='<b></b><span></span><span class="ghost"></span>';
+  const [head,done,rest]=msg.children;
+  head.textContent=title;
   show('wishBtn');show('wish');
+  $('wishBtn').classList.add('later');$('wish').classList.add('later');
+  const chars=Array.from(body);
+  for(let i=0;i<=chars.length;i++){
+    done.textContent=chars.slice(0,i).join('');
+    rest.textContent=chars.slice(i).join('');
+    await wait(45);
+  }
+  $('wishBtn').classList.remove('later');$('wish').classList.remove('later');
+  $('wish').textContent='دوس على الزرار وشوف رسالتك';
 };
 
-const wishes=['السنة دي بتاعتك، ادخلها بقلب جامد','كل يوم جديد فرصة جديدة، ما تضيعهاش','حلمك مش بعيد، خطوة ورا خطوة هتوصل','اللي راح علّمك، واللي جاي هيفرّحك','أنت أقوى بكتير مما تتخيل','ما تستعجلش، كل حاجة حلوة ليها وقتها','اضحك وتفاءل، الخير جاي في السكة','ربنا شايل لك فرحة تنسيك أي تعب','ابدأ من النهارده، ولو بحاجة صغيرة','سنة سعيدة عليك، وتحقق فيها كل اللي نفسك فيه'];
+const wishes=['ما تقارنش بدايتك بنهاية غيرك، أنت ماشي صح','الوقعة مش النهاية، قوم وكمل','تعبك مش هيروح على الفاضي','خليك فاكر كام مرة قلت مش هقدر وقدرت','السنة الجديدة صفحة بيضا، اكتب فيها اللي يفرحك','صغيرة النهارده تبقى كبيرة بكرة','ثق في ربنا، واللي جاي أجمل','أنت تستاهل الفرحة، ما تستكترهاش على نفسك','الشجاعة إنك تبدأ حتى وأنت خايف','وجودك فارق مع ناس كتير، خليك منور','السنة دي بتاعتك، ادخلها بقلب جامد','كل يوم جديد فرصة جديدة، ما تضيعهاش','حلمك مش بعيد، خطوة ورا خطوة هتوصل','اللي راح علّمك، واللي جاي هيفرّحك','أنت أقوى بكتير مما تتخيل','ما تستعجلش، كل حاجة حلوة ليها وقتها','اضحك وتفاءل، الخير جاي في السكة','ربنا شايل لك فرحة تنسيك أي تعب','ابدأ من النهارده، ولو بحاجة صغيرة','سنة سعيدة عليك، وتحقق فيها كل اللي نفسك فيه'];
 let last=-1;
 $('wishBtn').onclick=()=>{
   let i;do{i=Math.random()*wishes.length|0}while(i===last);
   last=i;$('wish').textContent='✨ '+wishes[i];
 };
+const target=new Date(2027,0,1).getTime();
+['ثانية','دقيقة','ساعة','يوم'].reverse().forEach(label=>{
+  $('left').insertAdjacentHTML('beforeend','<div class="unit"><div class="card"></div>'+label+'</div>');
+});
+const cards=document.querySelectorAll('.card');
+function tick(){
+  const t=Math.max(0,Math.ceil((target-Date.now())/1000));
+  [t/86400|0,t%86400/3600|0,t%3600/60|0,t%60].forEach((v,i)=>{
+    const txt=String(v).padStart(2,'0'),el=cards[i];
+    if(el.textContent!==txt){
+      el.textContent=txt;
+      el.classList.remove('flip');void el.offsetWidth;el.classList.add('flip');
+    }
+  });
+  if(t===0){$('left').textContent='🎉 سنة سعيدة! 2027 بدأت 🎉';return}
+  setTimeout(tick,1000);
+}
+tick();
+function tilt(e){
+  const r=document.documentElement.style;
+  r.setProperty('--ry',((e.clientX/innerWidth-.5)*12)+'deg');
+  r.setProperty('--rx',((.5-e.clientY/innerHeight)*8)+'deg');
+}
+addEventListener('pointermove',tilt);addEventListener('pointerdown',tilt);
 </script>
 </body>
 </html>
